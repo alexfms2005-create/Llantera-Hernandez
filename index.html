@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Llantera Hernández — Punto de Venta</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior -->
+    <header class="topbar no-print">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="4" />
+            <circle cx="18" cy="18" r="7" stroke="#dc2626" stroke-width="2.5" />
+            <circle cx="18" cy="18" r="2.2" fill="currentColor" />
+            <path d="M18 11V14M18 22V25M11 18H14M22 18H25" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1>Llantera Hernández</h1>
+          <p class="brand-sub">Sistema de Punto de Venta, Pedidos e Inventario</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-btn active" data-view="pos" type="button">
+          Punto de Venta
+        </button>
+        <button class="nav-btn" data-view="orders" type="button">
+          Pedidos <span class="nav-badge" id="nav-orders-badge">0</span>
+        </button>
+        <button class="nav-btn" data-view="inventory" type="button">
+          Inventario
+        </button>
+        <button class="nav-btn" data-view="shipments" type="button">
+          Cargamento
+        </button>
+        <button class="nav-btn" data-view="team" type="button">
+          Equipo de Trabajo
+        </button>
+        <button class="nav-btn" data-view="history" type="button">
+          Historial
+        </button>
+      </nav>
+
+      <div class="topbar-stats">
+        <div class="stat-pill">
+          <span class="stat-label">Ventas hoy</span>
+          <strong id="stat-sales-today">$0.00</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Stock total</span>
+          <strong id="stat-total-units">0 uds</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- VISTA 1: PUNTO DE VENTA -->
+    <main id="view-pos" class="view-section active no-print">
+      <div class="pos-layout">
+        <!-- Columna izquierda: Catálogo de llantas -->
+        <section class="catalog-panel" aria-label="Catálogo de llantas">
+          <div class="catalog-toolbar">
+            <div class="search-box">
+              <img
+                class="search-icon-img"
+                src="Imagenes/Buscar.png"
+                alt="Buscar"
+              />
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Buscar por marca, modelo, medida (ej. 205/55 R16) o descripción..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-row">
+              <div class="category-chips" id="category-filters" role="group" aria-label="Filtrar por tipo">
+                <button class="chip active" data-category="Todas" type="button">Todas</button>
+                <button class="chip" data-category="Auto" type="button">Auto</button>
+                <button class="chip" data-category="Camioneta / SUV" type="button">Camioneta / SUV</button>
+                <button class="chip" data-category="Todo Terreno" type="button">Todo Terreno</button>
+                <button class="chip" data-category="Carga" type="button">Carga</button>
+              </div>
+              <label class="toggle-available">
+                <input type="checkbox" id="only-available-checkbox" />
+                <span>Solo disponibles</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="catalog-grid" class="catalog-grid"></div>
+        </section>
+
+        <!-- Columna derecha: Ticket / Pedido actual -->
+        <aside class="cart-panel" aria-label="Ticket de venta actual">
+          <div class="cart-header">
+            <div class="cart-title-wrap">
+              <span class="icon-frame">
+                <img src="Imagenes/Iniciar%20pedido.png" alt="Iniciar pedido" />
+              </span>
+              <div>
+                <h2>Iniciar Pedido / Ticket</h2>
+                <span class="cart-folio" id="next-folio">Folio #0001</span>
+              </div>
+            </div>
+            <button id="clear-cart-btn" class="btn-ghost btn-sm" type="button">
+              Vaciar
+            </button>
+          </div>
+
+          <div id="cart-items" class="cart-items"></div>
+
+          <div class="cart-footer">
+            <div class="two-col-fields">
+              <div class="customer-row">
+                <label for="customer-name">Cliente (opcional)</label>
+                <input id="customer-name" type="text" placeholder="Público en general" />
+              </div>
+              <div class="customer-row">
+                <label for="order-assignee">Atiende</label>
+                <select id="order-assignee"></select>
+              </div>
+            </div>
+
+            <div class="payment-options">
+              <div class="payment-field">
+                <label for="payment-method">Método de pago</label>
+                <select id="payment-method">
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Tarjeta">Tarjeta</option>
+                  <option value="Transferencia">Transferencia</option>
+                </select>
+              </div>
+              <div class="payment-field">
+                <label for="discount-percent">Descuento (%)</label>
+                <input id="discount-percent" type="number" min="0" max="100" step="1" value="0" />
+              </div>
+            </div>
+
+            <div id="cash-received-row" class="cash-row">
+              <div>
+                <label for="cash-received">Efectivo recibido ($)</label>
+                <input id="cash-received" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="change-display">
+                <span>Cambio</span>
+                <strong id="cash-change">$0.00</strong>
+              </div>
+            </div>
+
+            <div class="totals-box">
+              <div class="total-line">
+                <span>Subtotal (<span id="cart-count">0</span> llantas)</span>
+                <span id="cart-subtotal">$0.00</span>
+              </div>
+              <div class="total-line" id="discount-line" hidden>
+                <span>Descuento</span>
+                <span id="cart-discount">-$0.00</span>
+              </div>
+              <div class="total-line grand-total">
+                <span>Total a pagar</span>
+                <strong id="cart-total">$0.00</strong>
+              </div>
+            </div>
+
+            <div class="checkout-actions">
+              <button id="checkout-btn" class="btn-primary btn-checkout" type="button" disabled>
+                Cobrar Venta
+              </button>
+              <button id="save-order-btn" class="btn-dark btn-checkout-secondary" type="button" disabled>
+                <img class="btn-icon" src="Imagenes/Pendientes.png" alt="" />
+                Dejar como Pedido Pendiente
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VISTA 2: PEDIDOS Y ENTREGAS -->
+    <section id="view-orders" class="view-section no-print" hidden>
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title-with-icon">
+            <span class="icon-frame icon-frame-lg">
+              <img src="Imagenes/Pendientes.png" alt="Pedidos pendientes" />
+            </span>
+            <div>
+              <h2>Seguimiento de Pedidos y Entregas</h2>
+              <p class="panel-subtitle">Controla el avance desde que inicia el pedido hasta su entrega final.</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button id="go-pos-order-btn" class="btn-primary" type="button">
+              <img class="btn-icon" src="Imagenes/Iniciar%20pedido.png" alt="" />
+              Nuevo Pedido en POS
+            </button>
+          </div>
+        </div>
+
+        <div class="status-pipeline" id="order-status-tabs">
+          <button class="pipeline-card active" data-status="Todos" type="button">
+            <span class="icon-frame"><img src="Imagenes/Iniciar%20pedido.png" alt="" /></span>
+            <div>
+              <span class="pipeline-label">Todos</span>
+              <strong id="count-order-all">0</strong>
+            </div>
+          </button>
+          <button class="pipeline-card" data-status="Pendiente" type="button">
+            <span class="icon-frame"><img src="Imagenes/Pendientes.png" alt="" /></span>
+            <div>
+              <span class="pipeline-label">Pendientes</span>
+              <strong id="count-order-pending">0</strong>
+            </div>
+          </button>
+          <button class="pipeline-card" data-status="Cargando" type="button">
+            <span class="icon-frame"><img src="Imagenes/Cargando.png" alt="" /></span>
+            <div>
+              <span class="pipeline-label">En proceso</span>
+              <strong id="count-order-loading">0</strong>
+            </div>
+          </button>
+          <button class="pipeline-card" data-status="Espera de entregar" type="button">
+            <span class="icon-frame"><img src="Imagenes/Espera%20de%20entregar.png" alt="" /></span>
+            <div>
+              <span class="pipeline-label">Espera de entregar</span>
+              <strong id="count-order-waiting">0</strong>
+            </div>
+          </button>
+          <button class="pipeline-card" data-status="Entregado" type="button">
+            <span class="icon-frame"><img src="Imagenes/Entregado.png" alt="" /></span>
+            <div>
+              <span class="pipeline-label">Entregados</span>
+              <strong id="count-order-delivered">0</strong>
+            </div>
+          </button>
+        </div>
+
+        <div id="orders-grid" class="orders-grid"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: INVENTARIO -->
+    <section id="view-inventory" class="view-section no-print" hidden>
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title-with-icon">
+            <span class="icon-frame icon-frame-lg">
+              <img src="Imagenes/Cargamento.png" alt="Inventario" />
+            </span>
+            <div>
+              <h2>Inventario de Llantas</h2>
+              <p class="panel-subtitle">Administra precios, descripciones y unidades disponibles en tienda.</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button id="reset-demo-btn" class="btn-secondary" type="button">Restaurar catálogo base</button>
+            <button id="open-add-modal-btn" class="btn-primary" type="button">+ Nueva Llanta</button>
+          </div>
+        </div>
+
+        <div class="inventory-summary" id="inventory-summary"></div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Llanta / Marca</th>
+                <th>Medida</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th class="text-right">Precio</th>
+                <th class="text-center">Unidades disponibles</th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: CARGAMENTO / RECEPCIÓN DE MERCANCÍA -->
+    <section id="view-shipments" class="view-section no-print" hidden>
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title-with-icon">
+            <span class="icon-frame icon-frame-lg">
+              <img src="Imagenes/Cargamento.png" alt="Cargamento" />
+            </span>
+            <div>
+              <h2>Cargamento y Reabastecimiento</h2>
+              <p class="panel-subtitle">Registra la llegada de llantas para sumar automáticamente unidades al inventario.</p>
+            </div>
+          </div>
+          <div class="shipment-hero-badge">
+            <img src="Imagenes/Cargamento%20shadow.png" alt="Sombra de cargamento" />
+            <span>Recepción activa</span>
+          </div>
+        </div>
+
+        <div class="split-panel">
+          <form id="shipment-form" class="card-box">
+            <h3>Registrar nuevo cargamento</h3>
+            <div class="form-field">
+              <label for="shipment-tire">Llanta recibida *</label>
+              <select id="shipment-tire" required></select>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="shipment-qty">Unidades recibidas *</label>
+                <input id="shipment-qty" type="number" min="1" step="1" required placeholder="8" />
+              </div>
+              <div class="form-field">
+                <label for="shipment-supplier">Proveedor / Guía *</label>
+                <input id="shipment-supplier" type="text" required placeholder="Distribuidora del Norte" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="shipment-notes">Observaciones (opcional)</label>
+              <input id="shipment-notes" type="text" placeholder="Ej. Lote DOT 2026, sin daños" />
+            </div>
+            <button class="btn-primary btn-with-icon" type="submit">
+              <img class="btn-icon" src="Imagenes/Guardar%20informaci%C3%B3n.png" alt="" />
+              Guardar Cargamento en Inventario
+            </button>
+          </form>
+
+          <div class="card-box">
+            <div class="card-box-head">
+              <h3>Últimos cargamentos recibidos</h3>
+              <img class="mini-decor" src="Imagenes/Cargamento%20shadow.png" alt="" />
+            </div>
+            <div id="shipments-list" class="shipments-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 5: EQUIPO DE TRABAJO -->
+    <section id="view-team" class="view-section no-print" hidden>
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title-with-icon">
+            <span class="icon-frame icon-frame-lg">
+              <img src="Imagenes/Equipo%20de%20trabajo.png" alt="Equipo de trabajo" />
+            </span>
+            <div>
+              <h2>Equipo de Trabajo</h2>
+              <p class="panel-subtitle">Administra al personal de ventas, caja y montaje asignado a los pedidos.</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button id="open-member-modal-btn" class="btn-primary btn-with-icon" type="button">
+              <img class="btn-icon" src="Imagenes/Editar%20datos%20de%20u.png" alt="" />
+              + Agregar Integrante
+            </button>
+          </div>
+        </div>
+
+        <div id="team-grid" class="team-grid"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 6: HISTORIAL DE VENTAS -->
+    <section id="view-history" class="view-section no-print" hidden>
+      <div class="panel-container">
+        <div class="panel-header">
+          <div class="panel-title-with-icon">
+            <span class="icon-frame icon-frame-lg">
+              <img src="Imagenes/Descarga%20de%20ticket.png" alt="Historial y tickets" />
+            </span>
+            <div>
+              <h2>Historial de Ventas y Tickets</h2>
+              <p class="panel-subtitle">Consulta comprobantes terminados, imprime o descarga cada ticket.</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button id="clear-history-btn" class="btn-ghost" type="button">Limpiar historial</button>
+          </div>
+        </div>
+
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: Agregar / Editar Llanta -->
+  <div id="tire-modal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tire-modal-title">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="icon-frame">
+            <img src="Imagenes/Guardar%20informaci%C3%B3n.png" alt="" />
+          </span>
+          <h3 id="tire-modal-title">Agregar Llanta</h3>
+        </div>
+        <button id="close-tire-modal" class="icon-btn" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="tire-form" class="modal-form">
+        <input type="hidden" id="tire-id" />
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="tire-brand">Marca *</label>
+            <input id="tire-brand" type="text" required placeholder="Ej. Michelin" />
+          </div>
+          <div class="form-field">
+            <label for="tire-model">Modelo *</label>
+            <input id="tire-model" type="text" required placeholder="Ej. Primacy 4+" />
+          </div>
+          <div class="form-field">
+            <label for="tire-size">Medida *</label>
+            <input id="tire-size" type="text" required placeholder="Ej. 205/55 R16" />
+          </div>
+          <div class="form-field">
+            <label for="tire-category">Tipo / Categoría *</label>
+            <select id="tire-category" required>
+              <option value="Auto">Auto</option>
+              <option value="Camioneta / SUV">Camioneta / SUV</option>
+              <option value="Todo Terreno">Todo Terreno</option>
+              <option value="Carga">Carga</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="tire-price">Precio unitario (MXN $) *</label>
+            <input id="tire-price" type="number" min="1" step="0.01" required placeholder="2450.00" />
+          </div>
+          <div class="form-field">
+            <label for="tire-stock">Unidades disponibles *</label>
+            <input id="tire-stock" type="number" min="0" step="1" required placeholder="12" />
+          </div>
+          <div class="form-field">
+            <label for="tire-specs">Índice carga / velocidad</label>
+            <input id="tire-specs" type="text" placeholder="Ej. 91V · Radial" />
+          </div>
+          <div class="form-field">
+            <label for="tire-photo">URL de foto real (opcional)</label>
+            <input id="tire-photo" type="url" placeholder="https://... o Imagenes/foto.jpg" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="tire-description">Descripción *</label>
+          <textarea
+            id="tire-description"
+            rows="3"
+            required
+            placeholder="Ej. Excelente agarre en piso mojado, bajo ruido de rodamiento, índice 91V."
+          ></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancel-tire-modal" class="btn-secondary" type="button">Cancelar</button>
+          <button class="btn-primary btn-with-icon" type="submit">
+            <img class="btn-icon" src="Imagenes/Guardar%20informaci%C3%B3n.png" alt="" />
+            Guardar Información
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Agregar / Editar Integrante del Equipo -->
+  <div id="member-modal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="member-modal-title">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="icon-frame">
+            <img src="Imagenes/Editar%20datos%20de%20u.png" alt="" />
+          </span>
+          <h3 id="member-modal-title">Editar Datos de Integrante</h3>
+        </div>
+        <button id="close-member-modal" class="icon-btn" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <form id="member-form" class="modal-form">
+        <input type="hidden" id="member-id" />
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="member-name">Nombre completo *</label>
+            <input id="member-name" type="text" required placeholder="Ej. Carlos Hernández" />
+          </div>
+          <div class="form-field">
+            <label for="member-role">Puesto *</label>
+            <select id="member-role" required>
+              <option value="Caja y Ventas">Caja y Ventas</option>
+              <option value="Técnico Llantero">Técnico Llantero</option>
+              <option value="Encargado de Turno">Encargado de Turno</option>
+              <option value="Almacén y Cargamento">Almacén y Cargamento</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="member-phone">Teléfono *</label>
+            <input id="member-phone" type="tel" required placeholder="Ej. 55 1234 5678" />
+          </div>
+          <div class="form-field">
+            <label for="member-shift">Turno *</label>
+            <select id="member-shift" required>
+              <option value="Matutino">Matutino</option>
+              <option value="Vespertino">Vespertino</option>
+              <option value="Completo">Completo</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-available">
+          <input type="checkbox" id="member-active" checked />
+          <span>Disponible para asignar pedidos</span>
+        </label>
+
+        <div class="modal-actions">
+          <button id="cancel-member-modal" class="btn-secondary" type="button">Cancelar</button>
+          <button class="btn-primary btn-with-icon" type="submit">
+            <img class="btn-icon" src="Imagenes/Guardar%20informaci%C3%B3n.png" alt="" />
+            Guardar Datos
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Detalle de Llanta estilo Mercado Libre -->
+  <div id="tire-detail-modal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card modal-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="modal-header detail-modal-header">
+        <div class="detail-breadcrumb" id="detail-breadcrumb">Catálogo &gt; Llanta</div>
+        <button id="close-detail-modal" class="icon-btn" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="tire-detail-body" class="detail-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Ticket de Venta / Recibo Imprimible -->
+  <div id="receipt-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <div class="modal-header no-print">
+        <div class="modal-title-row">
+          <span class="icon-frame">
+            <img src="Imagenes/7.%20Terminado.png" alt="Terminado" />
+          </span>
+          <h3 id="receipt-title">Venta Terminada — Ticket</h3>
+        </div>
+        <button id="close-receipt-modal" class="icon-btn" type="button" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <div id="receipt-content" class="receipt-paper"></div>
+
+      <div class="modal-actions no-print">
+        <button id="close-receipt-btn" class="btn-secondary" type="button">Cerrar</button>
+        <button id="download-receipt-btn" class="btn-dark btn-with-icon" type="button">
+          <img class="btn-icon" src="Imagenes/Descarga%20de%20ticket.png" alt="" />
+          Descargar Ticket
+        </button>
+        <button id="print-receipt-btn" class="btn-primary" type="button">Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación tipo toast -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/gallery.js"></script>
+  <script defer src="js/pos.js"></script>
+  <script defer src="js/detailModal.js"></script>
+  <script defer src="js/ordersAndHistory.js"></script>
+  <script defer src="js/inventoryAndTeam.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
