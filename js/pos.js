@@ -33,6 +33,27 @@
   function renderStoreSelectors() {
     const topSelect = $("store-select");
     const cartSelect = $("cart-store-select");
+    const label = $("selected-store-label");
+    const optionsList = $("custom-store-options-list");
+
+    if (label) {
+      label.textContent = state.selectedStore;
+    }
+
+    if (optionsList) {
+      optionsList.innerHTML = STORES.map((s) => {
+        const isSelected = s === state.selectedStore;
+        return `
+          <button type="button" class="custom-store-item ${isSelected ? "active" : ""}" data-choose-store="${escapeHtml(s)}">
+            <span class="store-item-left">
+              <span class="store-dot ${isSelected ? "active" : ""}"></span>
+              <strong class="store-item-name">${escapeHtml(s)}</strong>
+            </span>
+            ${isSelected ? '<span class="store-active-pill">ACTIVA</span>' : '<span class="store-select-hint">Elegir</span>'}
+          </button>`;
+      }).join("");
+    }
+
     const optionsHtml = STORES.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
 
     if (topSelect && (!topSelect.options || topSelect.options.length !== STORES.length)) {
@@ -376,6 +397,36 @@
       state.onlyAvailable = e.target.checked;
       renderCatalog();
     });
+
+    const trigger = $("custom-store-trigger");
+    const menu = $("custom-store-menu");
+    if (trigger && menu) {
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = !menu.hidden;
+        menu.hidden = isOpen;
+        trigger.setAttribute("aria-expanded", String(!isOpen));
+        trigger.classList.toggle("menu-open", !isOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#topbar-store-wrapper") && !menu.hidden) {
+          menu.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+          trigger.classList.remove("menu-open");
+        }
+      });
+
+      menu.addEventListener("click", (e) => {
+        const item = e.target.closest("[data-choose-store]");
+        if (!item) return;
+        const chosen = item.dataset.chooseStore;
+        POS.setStore(chosen);
+        menu.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.classList.remove("menu-open");
+      });
+    }
 
     const topStoreSelect = $("store-select");
     if (topStoreSelect) {

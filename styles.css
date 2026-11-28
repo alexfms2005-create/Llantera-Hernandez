@@ -1867,39 +1867,200 @@ textarea {
 /* ==========================================================================
    MULTI-STORE / MULTI-SUCURSAL STYLES (9 SUCURSALES)
    ========================================================================== */
-.store-selector-box {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(18, 18, 22, 0.88);
-  border: 1px solid var(--border);
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+/* ==========================================================================
+   CUSTOM STORE SELECTOR (LUXURY RED/BLACK CARBON DESIGN)
+   ========================================================================== */
+.custom-store-select-wrap {
+  position: relative;
+  display: inline-block;
 }
 
-.store-label-tag {
-  font-size: 0.75rem;
-  font-weight: 700;
+.custom-store-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: linear-gradient(145deg, #18181c 0%, #0d0d0f 100%);
+  border: 1px solid rgba(255, 30, 30, 0.4);
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.custom-store-trigger:hover,
+.custom-store-trigger.menu-open {
+  border-color: var(--accent-red);
+  background: linear-gradient(145deg, #222228 0%, #121216 100%);
+  box-shadow: 0 4px 18px rgba(225, 29, 72, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.store-badge-tag {
+  font-size: 0.7rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  color: #ff3333;
+  background: rgba(255, 30, 30, 0.12);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.store-current-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.store-caret-icon {
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  transition: transform 0.25s ease, color 0.2s ease;
+  margin-left: 0.1rem;
+}
+
+.custom-store-trigger.menu-open .store-caret-icon {
+  transform: rotate(180deg);
   color: var(--accent-red);
 }
 
-.store-selector-box select {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.9rem;
-  cursor: pointer;
-  outline: none;
-  padding-right: 0.5rem;
+/* Custom Dropdown Menu */
+.custom-store-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 260px;
+  background: rgba(14, 14, 18, 0.97);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 30, 30, 0.35);
+  border-radius: 12px;
+  padding: 0.5rem;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  z-index: 1000;
+  animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.store-selector-box select option {
-  background: #18181b;
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.store-menu-header {
+  padding: 0.4rem 0.6rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  margin-bottom: 0.35rem;
+}
+
+.store-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.custom-store-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #e4e4e7;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.custom-store-item:hover {
+  background: rgba(225, 29, 72, 0.14);
+  border-color: rgba(225, 29, 72, 0.3);
   color: #ffffff;
+  transform: translateX(2px);
+}
+
+.custom-store-item.active {
+  background: linear-gradient(90deg, rgba(225, 29, 72, 0.28) 0%, rgba(225, 29, 72, 0.08) 100%);
+  border-color: rgba(225, 29, 72, 0.5);
+  color: #ffffff;
+}
+
+.store-item-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.store-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #52525b;
+  transition: all 0.2s ease;
+}
+
+.store-dot.active,
+.custom-store-item:hover .store-dot {
+  background: var(--accent-red);
+  box-shadow: 0 0 8px var(--accent-red);
+}
+
+.store-item-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.store-active-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  background: var(--accent-red);
+  color: #ffffff;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.5);
+}
+
+.store-select-hint {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.custom-store-item:hover .store-select-hint {
+  opacity: 1;
+  color: var(--accent-red);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 .cart-store-row {
@@ -1922,12 +2083,29 @@ textarea {
 
 .cart-store-row select {
   width: 100%;
-  background: #141416;
-  border: 1px solid var(--border);
+  background: #141416 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ff3333' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat calc(100% - 10px) center;
+  border: 1px solid rgba(255, 30, 30, 0.3);
   color: #ffffff;
   border-radius: 6px;
-  padding: 0.45rem 0.6rem;
-  font-weight: 600;
+  padding: 0.5rem 2rem 0.5rem 0.65rem;
+  font-weight: 700;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.cart-store-row select:hover,
+.cart-store-row select:focus {
+  border-color: var(--accent-red);
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.2);
+}
+
+.cart-store-row select option {
+  background: #18181c;
+  color: #ffffff;
+  padding: 8px;
 }
 
 .price-stack {

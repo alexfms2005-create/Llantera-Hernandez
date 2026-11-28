@@ -46,11 +46,19 @@
         </button>
       </nav>
 
-      <div class="store-selector-box">
-        <label for="store-select">
-          <span class="store-label-tag">Sucursal:</span>
-        </label>
-        <select id="store-select" aria-label="Seleccionar tienda o sucursal"></select>
+      <div class="custom-store-select-wrap" id="topbar-store-wrapper">
+        <button type="button" class="custom-store-trigger" id="custom-store-trigger" aria-haspopup="listbox" aria-expanded="false" title="Cambiar de sucursal">
+          <span class="store-badge-tag">SUCURSAL</span>
+          <strong class="store-current-name" id="selected-store-label">LTM</strong>
+          <span class="store-caret-icon" aria-hidden="true">▼</span>
+        </button>
+        <div class="custom-store-menu" id="custom-store-menu" role="listbox" hidden>
+          <div class="store-menu-header">
+            <span>SUCURSALES DISPONIBLES (9 TIENDAS)</span>
+          </div>
+          <div class="store-menu-list" id="custom-store-options-list"></div>
+        </div>
+        <select id="store-select" class="sr-only" aria-hidden="true" tabindex="-1"></select>
       </div>
 
       <div class="topbar-stats">
