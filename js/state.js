@@ -2,7 +2,7 @@
   "use strict";
 
   const POS = (window.POS = window.POS || {});
-  const { STORAGE_KEYS, DEFAULT_TIRES, DEFAULT_TEAM, DEFAULT_ORDERS, DEFAULT_SHIPMENTS, $ } = POS;
+  const { STORAGE_KEYS, STORES, DEFAULT_TIRES, DEFAULT_TEAM, DEFAULT_ORDERS, DEFAULT_SHIPMENTS, createDefaultPricesByStore, $ } = POS;
 
   function loadStorage(key, fallback) {
     try {
@@ -13,13 +13,31 @@
     }
   }
 
+  const loadedInventory = loadStorage(STORAGE_KEYS.INVENTORY, DEFAULT_TIRES);
+  // Migración / verificación para asegurar que cada llanta tenga pricesByStore para todas las sucursales
+  loadedInventory.forEach((tire) => {
+    if (!tire.pricesByStore || typeof tire.pricesByStore !== "object") {
+      tire.pricesByStore = createDefaultPricesByStore(Number(tire.price || 0));
+    } else {
+      STORES.forEach((st) => {
+        if (tire.pricesByStore[st] === undefined || tire.pricesByStore[st] === null) {
+          tire.pricesByStore[st] = Number(tire.price || 0);
+        }
+      });
+    }
+  });
+
+  const savedStore = loadStorage(STORAGE_KEYS.STORE, STORES[0]);
+  const initialStore = STORES.includes(savedStore) ? savedStore : STORES[0];
+
   POS.state = {
-    inventory: loadStorage(STORAGE_KEYS.INVENTORY, DEFAULT_TIRES),
+    inventory: loadedInventory,
     sales: loadStorage(STORAGE_KEYS.SALES, []),
     orders: loadStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS),
     shipments: loadStorage(STORAGE_KEYS.SHIPMENTS, DEFAULT_SHIPMENTS),
     team: loadStorage(STORAGE_KEYS.TEAM, DEFAULT_TEAM),
     nextFolio: loadStorage(STORAGE_KEYS.FOLIO, 1),
+    selectedStore: initialStore,
     cart: [],
     searchQuery: "",
     selectedCategory: "Todas",
@@ -40,10 +58,36 @@
     localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(state.shipments));
     localStorage.setItem(STORAGE_KEYS.TEAM, JSON.stringify(state.team));
     localStorage.setItem(STORAGE_KEYS.FOLIO, JSON.stringify(state.nextFolio));
+    localStorage.setItem(STORAGE_KEYS.STORE, JSON.stringify(state.selectedStore));
   };
 
   POS.getTireById = (id) => POS.state.inventory.find((item) => item.id === id);
   POS.getMemberById = (id) => POS.state.team.find((m) => m.id === id);
+
+  POS.getTirePrice = (tire, storeName) => {
+    if (!tire) return 0;
+    const store = storeName || POS.state.selectedStore || STORES[0];
+    if (tire.pricesByStore && tire.pricesByStore[store] !== undefined && tire.pricesByStore[store] !== null && tire.pricesByStore[store] !== "") {
+      const p = Number(tire.pricesByStore[store]);
+      if (!Number.isNaN(p) && p > 0) return p;
+    }
+    return Number(tire.price || 0);
+  };
+
+  POS.setStore = (newStore) => {
+    if (!STORES.includes(newStore)) return;
+    POS.state.selectedStore = newStore;
+    const topSelect = $("store-select");
+    const cartSelect = $("cart-store-select");
+    if (topSelect && topSelect.value !== newStore) topSelect.value = newStore;
+    if (cartSelect && cartSelect.value !== newStore) cartSelect.value = newStore;
+    POS.saveState();
+    if (POS.api && typeof POS.api.setStore === "function") {
+      POS.api.setStore(newStore);
+    }
+    POS.renderAll();
+    POS.showToast(`Sucursal activa: ${newStore} (precios actualizados)`);
+  };
 
   POS.getCartQty = (tireId) => {
     const entry = POS.state.cart.find((item) => item.tireId === tireId);
@@ -57,11 +101,12 @@
     for (const item of POS.state.cart) {
       const tire = POS.getTireById(item.tireId);
       if (!tire) continue;
-      subtotal += tire.price * item.qty;
+      const unitPrice = POS.getTirePrice(tire, POS.state.selectedStore);
+      subtotal += unitPrice * item.qty;
       totalUnits += item.qty;
     }
 
-    const discountPct = Math.min(100, Math.max(0, Number($("discount-percent").value) || 0));
+    const discountPct = Math.min(100, Math.max(0, Number($("discount-percent")?.value) || 0));
     const discountAmount = subtotal * (discountPct / 100);
     return {
       subtotal,
@@ -72,4 +117,3 @@
     };
   };
 })();
-

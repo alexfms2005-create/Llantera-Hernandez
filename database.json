@@ -1,0 +1,322 @@
+{
+  "stores": [
+    "LTM",
+    "123",
+    "Ozumbilla",
+    "Tizayuca",
+    "Tepojaco",
+    "Zumpango",
+    "Full Tires",
+    "Palomas",
+    "Herradura"
+  ],
+  "selectedStore": "LTM",
+  "nextFolio": 1001,
+  "inventory": [
+    {
+      "id": "tire-1",
+      "brand": "Michelin",
+      "model": "Primacy 4+",
+      "size": "205/55 R16",
+      "category": "Auto",
+      "price": 2650.0,
+      "pricesByStore": {
+        "LTM": 2650.0,
+        "123": 2600,
+        "Ozumbilla": 2720,
+        "Tizayuca": 2620,
+        "Tepojaco": 2690,
+        "Zumpango": 2640,
+        "Full Tires": 2540,
+        "Palomas": 2730,
+        "Herradura": 2700
+      },
+      "stock": 12,
+      "description": "Llanta de turismo para sedán y hatchback. Máximo frenado en piso mojado y larga vida útil (91V).",
+      "specs": "91V · Radial Tubeless",
+      "photo": ""
+    },
+    {
+      "id": "tire-2",
+      "brand": "Goodyear",
+      "model": "Assurance MaxLife",
+      "size": "195/65 R15",
+      "category": "Auto",
+      "price": 1890.0,
+      "pricesByStore": {
+        "LTM": 1890.0,
+        "123": 1850,
+        "Ozumbilla": 1940,
+        "Tizayuca": 1870,
+        "Tepojaco": 1920,
+        "Zumpango": 1880,
+        "Full Tires": 1810,
+        "Palomas": 1950,
+        "Herradura": 1930
+      },
+      "stock": 16,
+      "description": "Diseñada para uso diario en ciudad y carretera con compuesto de alto kilometraje y manejo silencioso.",
+      "specs": "91H · Radial",
+      "photo": ""
+    },
+    {
+      "id": "tire-3",
+      "brand": "Bridgestone",
+      "model": "Turanza T005",
+      "size": "225/45 R17",
+      "category": "Auto",
+      "price": 2980.0,
+      "pricesByStore": {
+        "LTM": 2980.0,
+        "123": 2920,
+        "Ozumbilla": 3050,
+        "Tizayuca": 2950,
+        "Tepojaco": 3020,
+        "Zumpango": 2970,
+        "Full Tires": 2860,
+        "Palomas": 3070,
+        "Herradura": 3040
+      },
+      "stock": 4,
+      "description": "Alto desempeño en curvas y lluvia, ideal para autos compactos deportivos y sedanes medianos (94W).",
+      "specs": "94W · Confort y agarre",
+      "photo": ""
+    },
+    {
+      "id": "tire-4",
+      "brand": "Pirelli",
+      "model": "Scorpion Verde All Season",
+      "size": "225/65 R17",
+      "category": "Camioneta / SUV",
+      "price": 3150.0,
+      "pricesByStore": {
+        "LTM": 3150.0,
+        "123": 3090,
+        "Ozumbilla": 3230,
+        "Tizayuca": 3120,
+        "Tepojaco": 3200,
+        "Zumpango": 3130,
+        "Full Tires": 3020,
+        "Palomas": 3240,
+        "Herradura": 3210
+      },
+      "stock": 8,
+      "description": "Para SUV y crossover. Reduce la resistencia al rodamiento y ofrece gran estabilidad en pavimento.",
+      "specs": "102H · Green Performance",
+      "photo": ""
+    },
+    {
+      "id": "tire-5",
+      "brand": "BFGoodrich",
+      "model": "All-Terrain T/A KO2",
+      "size": "265/70 R17",
+      "category": "Todo Terreno",
+      "price": 4850.0,
+      "pricesByStore": {
+        "LTM": 4850.0,
+        "123": 4750,
+        "Ozumbilla": 4970,
+        "Tizayuca": 4800,
+        "Tepojaco": 4920,
+        "Zumpango": 4830,
+        "Full Tires": 4660,
+        "Palomas": 5000,
+        "Herradura": 4950
+      },
+      "stock": 6,
+      "description": "Llanta todoterreno reforzada contra cortes en flanco. Tracción superior en terracería, lodo y asfalto.",
+      "specs": "121/118S · CoreGard 3 capas",
+      "photo": ""
+    },
+    {
+      "id": "tire-6",
+      "brand": "Continental",
+      "model": "ContiPowerContact",
+      "size": "185/60 R15",
+      "category": "Auto",
+      "price": 1650.0,
+      "pricesByStore": {
+        "LTM": 1650.0,
+        "123": 1620,
+        "Ozumbilla": 1690,
+        "Tizayuca": 1630,
+        "Tepojaco": 1670,
+        "Zumpango": 1640,
+        "Full Tires": 1580,
+        "Palomas": 1700,
+        "Herradura": 1680
+      },
+      "stock": 10,
+      "description": "Económica y confiable para autos subcompactos. Excelente absorción de baches y ahorro de combustible.",
+      "specs": "84H · EcoPlus Technology",
+      "photo": ""
+    },
+    {
+      "id": "tire-7",
+      "brand": "Firestone",
+      "model": "Destination A/T2",
+      "size": "245/70 R16",
+      "category": "Todo Terreno",
+      "price": 3420.0,
+      "pricesByStore": {
+        "LTM": 3420.0,
+        "123": 3350,
+        "Ozumbilla": 3510,
+        "Tizayuca": 3390,
+        "Tepojaco": 3470,
+        "Zumpango": 3400,
+        "Full Tires": 3280,
+        "Palomas": 3520,
+        "Herradura": 3490
+      },
+      "stock": 3,
+      "description": "Todo terreno versátil para pickup y SUV 4x4, gran tracción en grava y camino húmedo.",
+      "specs": "111T · Agarre agresivo",
+      "photo": ""
+    },
+    {
+      "id": "tire-8",
+      "brand": "Hankook",
+      "model": "Vantra LT RA18",
+      "size": "195/70 R15C",
+      "category": "Carga",
+      "price": 2390.0,
+      "pricesByStore": {
+        "LTM": 2390.0,
+        "123": 2340,
+        "Ozumbilla": 2450,
+        "Tizayuca": 2370,
+        "Tepojaco": 2430,
+        "Zumpango": 2380,
+        "Full Tires": 2290,
+        "Palomas": 2460,
+        "Herradura": 2440
+      },
+      "stock": 0,
+      "description": "Llanta reforzada de 8 capas (104/102R) para camionetas de reparto, vans y carga ligera.",
+      "specs": "104/102R · 8 Capas (Carga)",
+      "photo": ""
+    }
+  ],
+  "team": [
+    {
+      "id": "emp-1",
+      "name": "Roberto Hernández",
+      "role": "Encargado de Turno",
+      "phone": "55 4120 8890",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-2",
+      "name": "Miguel Ángel Torres",
+      "role": "Técnico Llantero",
+      "phone": "55 7831 2045",
+      "shift": "Matutino",
+      "active": true
+    },
+    {
+      "id": "emp-3",
+      "name": "Sofía Morales",
+      "role": "Caja y Ventas",
+      "phone": "55 6390 1124",
+      "shift": "Vespertino",
+      "active": true
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-demo-1",
+      "folio": 901,
+      "createdAt": "2026-11-28T16:58:11.935537",
+      "customer": "Taller Los Pinos",
+      "store": "Tizayuca",
+      "assignee": "Miguel Ángel Torres",
+      "paymentMethod": "Transferencia",
+      "status": "Pendiente",
+      "items": [
+        {
+          "tireId": "tire-1",
+          "name": "Michelin Primacy 4+",
+          "size": "205/55 R16",
+          "unitPrice": 2620.0,
+          "qty": 2,
+          "lineTotal": 5240.0
+        }
+      ],
+      "totalUnits": 2,
+      "subtotal": 5240.0,
+      "discountPct": 0,
+      "discountAmount": 0,
+      "total": 5240.0,
+      "cashReceived": 5240.0,
+      "change": 0
+    },
+    {
+      "id": "ord-demo-2",
+      "folio": 902,
+      "createdAt": "2026-11-28T16:58:11.935537",
+      "customer": "Jorge Méndez",
+      "store": "Zumpango",
+      "assignee": "Roberto Hernández",
+      "paymentMethod": "Efectivo",
+      "status": "Cargando",
+      "items": [
+        {
+          "tireId": "tire-5",
+          "name": "BFGoodrich All-Terrain T/A KO2",
+          "size": "265/70 R17",
+          "unitPrice": 4830.0,
+          "qty": 2,
+          "lineTotal": 9660.0
+        }
+      ],
+      "totalUnits": 2,
+      "subtotal": 9660.0,
+      "discountPct": 0,
+      "discountAmount": 0,
+      "total": 9660.0,
+      "cashReceived": 10000.0,
+      "change": 340.0
+    },
+    {
+      "id": "ord-demo-3",
+      "folio": 903,
+      "createdAt": "2026-11-28T16:58:11.935537",
+      "customer": "Laura Navarro",
+      "store": "Full Tires",
+      "assignee": "Sofía Morales",
+      "paymentMethod": "Tarjeta",
+      "status": "Espera de entregar",
+      "items": [
+        {
+          "tireId": "tire-2",
+          "name": "Goodyear Assurance MaxLife",
+          "size": "195/65 R15",
+          "unitPrice": 1810.0,
+          "qty": 4,
+          "lineTotal": 7240.0
+        }
+      ],
+      "totalUnits": 4,
+      "subtotal": 7240.0,
+      "discountPct": 5,
+      "discountAmount": 362.0,
+      "total": 6878.0,
+      "cashReceived": 6878.0,
+      "change": 0
+    }
+  ],
+  "sales": [],
+  "shipments": [
+    {
+      "id": "ship-demo-1",
+      "createdAt": "2026-11-28T16:58:11.935537",
+      "tireId": "tire-1",
+      "tireLabel": "Michelin Primacy 4+ (205/55 R16)",
+      "qty": 8,
+      "supplier": "Distribuidora Central de Llantas",
+      "notes": "Lote DOT 2026 en perfecto estado"
+    }
+  ]
+}

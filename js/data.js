@@ -10,7 +10,33 @@
     SHIPMENTS: "llantera_hernandez_shipments_v1",
     TEAM: "llantera_hernandez_team_v1",
     FOLIO: "llantera_hernandez_folio_v1",
+    STORE: "llantera_hernandez_selected_store_v1",
   };
+
+  POS.STORES = [
+    "LTM",
+    "123",
+    "Ozumbilla",
+    "Tizayuca",
+    "Tepojaco",
+    "Zumpango",
+    "Full Tires",
+    "Palomas",
+    "Herradura",
+  ];
+
+  // Helper para generar precios diferenciados realistas para cada tienda
+  POS.createDefaultPricesByStore = (basePrice) => ({
+    "LTM": basePrice,
+    "123": Math.max(100, Math.round((basePrice * 0.98) / 10) * 10),
+    "Ozumbilla": Math.round((basePrice * 1.025) / 10) * 10,
+    "Tizayuca": Math.round((basePrice * 0.99) / 10) * 10,
+    "Tepojaco": Math.round((basePrice * 1.015) / 10) * 10,
+    "Zumpango": Math.round((basePrice * 0.995) / 10) * 10,
+    "Full Tires": Math.max(100, Math.round((basePrice * 0.96) / 10) * 10),
+    "Palomas": Math.round((basePrice * 1.03) / 10) * 10,
+    "Herradura": Math.round((basePrice * 1.02) / 10) * 10,
+  });
 
   POS.ORDER_STATUS_META = {
     Pendiente: {
@@ -47,6 +73,7 @@
       size: "205/55 R16",
       category: "Auto",
       price: 2650,
+      pricesByStore: POS.createDefaultPricesByStore(2650),
       stock: 12,
       description:
         "Llanta de turismo para sedán y hatchback. Máximo frenado en piso mojado y larga vida útil (91V).",
@@ -58,6 +85,7 @@
       size: "195/65 R15",
       category: "Auto",
       price: 1890,
+      pricesByStore: POS.createDefaultPricesByStore(1890),
       stock: 16,
       description:
         "Diseñada para uso diario en ciudad y carretera con compuesto de alto kilometraje y manejo silencioso.",
@@ -69,6 +97,7 @@
       size: "225/45 R17",
       category: "Auto",
       price: 2980,
+      pricesByStore: POS.createDefaultPricesByStore(2980),
       stock: 4,
       description:
         "Alto desempeño en curvas y lluvia, ideal para autos compactos deportivos y sedanes medianos (94W).",
@@ -80,6 +109,7 @@
       size: "225/65 R17",
       category: "Camioneta / SUV",
       price: 3150,
+      pricesByStore: POS.createDefaultPricesByStore(3150),
       stock: 8,
       description:
         "Para SUV y crossover. Reduce la resistencia al rodamiento y ofrece gran estabilidad en pavimento.",
@@ -91,6 +121,7 @@
       size: "265/70 R17",
       category: "Todo Terreno",
       price: 4850,
+      pricesByStore: POS.createDefaultPricesByStore(4850),
       stock: 6,
       description:
         "Llanta todoterreno reforzada contra cortes en flanco. Tracción superior en terracería, lodo y asfalto.",
@@ -102,6 +133,7 @@
       size: "185/60 R15",
       category: "Auto",
       price: 1650,
+      pricesByStore: POS.createDefaultPricesByStore(1650),
       stock: 10,
       description:
         "Económica y confiable para autos subcompactos. Excelente absorción de baches y ahorro de combustible.",
@@ -113,6 +145,7 @@
       size: "245/70 R16",
       category: "Todo Terreno",
       price: 3420,
+      pricesByStore: POS.createDefaultPricesByStore(3420),
       stock: 3,
       description:
         "Todo terreno versátil para pickup y SUV 4x4, gran tracción en grava y camino húmedo.",
@@ -124,6 +157,7 @@
       size: "195/70 R15C",
       category: "Carga",
       price: 2390,
+      pricesByStore: POS.createDefaultPricesByStore(2390),
       stock: 0,
       description:
         "Llanta reforzada de 8 capas (104/102R) para camionetas de reparto, vans y carga ligera.",
@@ -142,16 +176,17 @@
       folio: 901,
       createdAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
       customer: "Taller Los Pinos",
+      store: "Tizayuca",
       assignee: "Miguel Ángel Torres",
       paymentMethod: "Transferencia",
       status: "Pendiente",
-      items: [{ tireId: "tire-1", name: "Michelin Primacy 4+", size: "205/55 R16", unitPrice: 2650, qty: 2, lineTotal: 5300 }],
+      items: [{ tireId: "tire-1", name: "Michelin Primacy 4+", size: "205/55 R16", unitPrice: 2620, qty: 2, lineTotal: 5240 }],
       totalUnits: 2,
-      subtotal: 5300,
+      subtotal: 5240,
       discountPct: 0,
       discountAmount: 0,
-      total: 5300,
-      cashReceived: 5300,
+      total: 5240,
+      cashReceived: 5240,
       change: 0,
     },
     {
@@ -159,33 +194,35 @@
       folio: 902,
       createdAt: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
       customer: "Jorge Méndez",
+      store: "Zumpango",
       assignee: "Roberto Hernández",
       paymentMethod: "Efectivo",
       status: "Cargando",
-      items: [{ tireId: "tire-5", name: "BFGoodrich All-Terrain T/A KO2", size: "265/70 R17", unitPrice: 4850, qty: 2, lineTotal: 9700 }],
+      items: [{ tireId: "tire-5", name: "BFGoodrich All-Terrain T/A KO2", size: "265/70 R17", unitPrice: 4830, qty: 2, lineTotal: 9660 }],
       totalUnits: 2,
-      subtotal: 9700,
+      subtotal: 9660,
       discountPct: 0,
       discountAmount: 0,
-      total: 9700,
+      total: 9660,
       cashReceived: 10000,
-      change: 300,
+      change: 340,
     },
     {
       id: "ord-demo-3",
       folio: 903,
       createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
       customer: "Laura Navarro",
+      store: "Full Tires",
       assignee: "Sofía Morales",
       paymentMethod: "Tarjeta",
       status: "Espera de entregar",
-      items: [{ tireId: "tire-2", name: "Goodyear Assurance MaxLife", size: "195/65 R15", unitPrice: 1890, qty: 4, lineTotal: 7560 }],
+      items: [{ tireId: "tire-2", name: "Goodyear Assurance MaxLife", size: "195/65 R15", unitPrice: 1810, qty: 4, lineTotal: 7240 }],
       totalUnits: 4,
-      subtotal: 7560,
+      subtotal: 7240,
       discountPct: 5,
-      discountAmount: 378,
-      total: 7182,
-      cashReceived: 7182,
+      discountAmount: 362,
+      total: 6878,
+      cashReceived: 6878,
       change: 0,
     },
   ];
@@ -202,4 +239,3 @@
     },
   ];
 })();
-

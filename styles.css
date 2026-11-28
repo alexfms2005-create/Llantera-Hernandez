@@ -1864,6 +1864,202 @@ textarea {
   }
 }
 
+/* ==========================================================================
+   MULTI-STORE / MULTI-SUCURSAL STYLES (9 SUCURSALES)
+   ========================================================================== */
+.store-selector-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(18, 18, 22, 0.88);
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.store-label-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-red);
+}
+
+.store-selector-box select {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  outline: none;
+  padding-right: 0.5rem;
+}
+
+.store-selector-box select option {
+  background: #18181b;
+  color: #ffffff;
+}
+
+.cart-store-row {
+  margin-bottom: 0.8rem;
+  background: rgba(255, 30, 30, 0.06);
+  border: 1px solid rgba(255, 30, 30, 0.2);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+}
+
+.cart-store-row label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-red);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  display: block;
+}
+
+.cart-store-row select {
+  width: 100%;
+  background: #141416;
+  border: 1px solid var(--border);
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  font-weight: 600;
+}
+
+.price-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.tire-store-tag {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 0.15rem;
+}
+
+.tire-store-tag strong {
+  color: var(--accent-red);
+}
+
+.order-store-highlight {
+  color: #ff4d4d;
+  background: rgba(255, 77, 77, 0.12);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.detail-top-tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.detail-store-badge {
+  font-size: 0.78rem;
+  background: rgba(255, 30, 30, 0.15);
+  border: 1px solid rgba(255, 30, 30, 0.3);
+  color: #fff;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.detail-store-badge strong {
+  color: var(--accent-red);
+}
+
+.detail-stores-table-wrap {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(14, 14, 16, 0.8);
+}
+
+.active-store-row {
+  background: rgba(255, 30, 30, 0.12) !important;
+}
+
+.active-store-pill {
+  font-size: 0.68rem;
+  background: var(--accent-red);
+  color: #fff;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  margin-left: 0.4rem;
+  font-weight: 700;
+}
+
+.store-prices-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.store-prices-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .store-prices-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.store-price-field {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+}
+
+.store-price-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #e4e4e7;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.input-with-symbol {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.input-with-symbol span {
+  font-weight: 700;
+  color: var(--accent-red);
+  font-size: 0.85rem;
+}
+
+.input-with-symbol input {
+  width: 100%;
+  background: #111113;
+  border: 1px solid var(--border);
+  color: #ffffff;
+  padding: 0.3rem 0.45rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.btn-xs {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+}
+
 /* Print styles: print only the receipt */
 @media print {
   body {

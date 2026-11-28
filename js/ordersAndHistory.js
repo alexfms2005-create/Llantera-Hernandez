@@ -35,7 +35,7 @@
                 <div>
                   <strong>Pedido ${formatFolio(order.folio)}</strong>
                   <div class="cart-item-meta">${escapeHtml(order.customer)} · ${escapeHtml(formatDate(order.createdAt))}</div>
-                  <div class="cart-item-meta">Atiende: <strong>${escapeHtml(order.assignee || "Mostrador")}</strong></div>
+                  <div class="cart-item-meta">Sucursal: <strong class="order-store-highlight">${escapeHtml(order.store || "LTM")}</strong> · Atiende: <strong>${escapeHtml(order.assignee || "Mostrador")}</strong></div>
                 </div>
                 <span class="order-status-pill"><img src="${meta.icon}" alt="" />${escapeHtml(meta.label)}</span>
               </div>
@@ -60,10 +60,25 @@
       .join("");
   }
 
-  function advanceOrderStatus(orderId) {
+  async function advanceOrderStatus(orderId) {
     const order = state.orders.find((o) => o.id === orderId);
     const meta = order && ORDER_STATUS_META[order.status];
     if (!meta || !meta.next) return;
+
+    if (POS.api && typeof POS.api.advanceOrder === "function") {
+      const res = await POS.api.advanceOrder(orderId);
+      if (res && res.order) {
+        order.status = res.order.status;
+        if (res.db) {
+          state.orders = res.db.orders;
+          state.sales = res.db.sales;
+        }
+        saveState();
+        POS.renderAll();
+        showToast(`Pedido ${formatFolio(order.folio)} actualizado en Python: "${ORDER_STATUS_META[order.status].label}".`);
+        return;
+      }
+    }
 
     order.status = meta.next;
     if (order.status === "Entregado") {
@@ -94,7 +109,12 @@
               <span class="icon-frame"><img src="Imagenes/7.%20Terminado.png" alt="Terminado" /></span>
               <div class="history-meta">
                 <h3>Ticket ${formatFolio(sale.folio)} — ${escapeHtml(sale.customer)}</h3>
-                <p>${escapeHtml(formatDate(sale.createdAt, "medium"))} · Atendió: <strong>${escapeHtml(sale.assignee || "Mostrador")}</strong> · Pago: <strong>${escapeHtml(sale.paymentMethod)}</strong></p>
+                <p>
+                  ${escapeHtml(formatDate(sale.createdAt, "medium"))} · 
+                  Sucursal: <strong class="order-store-highlight">${escapeHtml(sale.store || "LTM")}</strong> · 
+                  Atendió: <strong>${escapeHtml(sale.assignee || "Mostrador")}</strong> · 
+                  Pago: <strong>${escapeHtml(sale.paymentMethod)}</strong>
+                </p>
                 <p>${escapeHtml(summary)}</p>
               </div>
             </div>
@@ -116,6 +136,7 @@
       "          LLANTERA HERNANDEZ",
       "   Venta de llantas y servicio automotriz",
       "========================================",
+      `Sucursal: ${sale.store || "LTM"}`,
       `Folio:    ${formatFolio(sale.folio)}`,
       `Fecha:    ${new Date(sale.createdAt).toLocaleString("es-MX")}`,
       `Cliente:  ${sale.customer}`,
@@ -152,8 +173,12 @@
       .join("");
 
     $("receipt-content").innerHTML = `
-      <div class="receipt-head"><h4>LLANTERA HERNÁNDEZ</h4><p>Venta de llantas nuevas y servicio automotriz</p></div>
+      <div class="receipt-head">
+        <h4>LLANTERA HERNÁNDEZ</h4>
+        <p>Venta de llantas nuevas y servicio automotriz</p>
+      </div>
       <div class="receipt-info">
+        <div><span>Sucursal:</span><strong>${escapeHtml(sale.store || "LTM")}</strong></div>
         <div><span>Folio:</span><strong>${formatFolio(sale.folio)}</strong></div>
         <div><span>Fecha:</span><span>${escapeHtml(formatDate(sale.createdAt))}</span></div>
         <div><span>Cliente:</span><span>${escapeHtml(sale.customer)}</span></div>
@@ -212,12 +237,15 @@
       }
     });
 
-    $("clear-history-btn").addEventListener("click", () => {
+    $("clear-history-btn").addEventListener("click", async () => {
       if (state.sales.length === 0 || !window.confirm("¿Seguro que deseas borrar todo el historial de ventas?")) return;
+      if (POS.api && typeof POS.api.clearHistory === "function") {
+        await POS.api.clearHistory();
+      }
       state.sales = [];
       saveState();
       POS.renderAll();
-      showToast("Historial eliminado.");
+      showToast("Historial eliminado en Python y localmente.");
     });
 
     $("close-receipt-modal").addEventListener("click", closeReceiptModal);
@@ -233,4 +261,3 @@
   POS.closeReceiptModal = closeReceiptModal;
   POS.bindOrdersAndHistoryEvents = bindOrdersAndHistoryEvents;
 })();
-

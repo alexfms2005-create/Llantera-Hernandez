@@ -50,6 +50,14 @@
   POS.bindDetailModalEvents();
   POS.bindOrdersAndHistoryEvents();
   POS.bindInventoryAndTeamEvents();
-  POS.renderAll();
+
+  // Carga inicial desde el servidor Python Flask
+  if (POS.api && typeof POS.api.loadAllData === "function") {
+    POS.api.loadAllData().then(() => {
+      POS.renderAll();
+    });
+  } else {
+    POS.renderAll();
+  }
 })();
 

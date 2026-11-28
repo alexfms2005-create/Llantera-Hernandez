@@ -46,6 +46,13 @@
         </button>
       </nav>
 
+      <div class="store-selector-box">
+        <label for="store-select">
+          <span class="store-label-tag">Sucursal:</span>
+        </label>
+        <select id="store-select" aria-label="Seleccionar tienda o sucursal"></select>
+      </div>
+
       <div class="topbar-stats">
         <div class="stat-pill">
           <span class="stat-label">Ventas hoy</span>
@@ -116,6 +123,11 @@
           <div id="cart-items" class="cart-items"></div>
 
           <div class="cart-footer">
+            <div class="customer-row cart-store-row">
+              <label for="cart-store-select">Tienda / Sucursal del cliente</label>
+              <select id="cart-store-select" aria-label="Tienda del cliente"></select>
+            </div>
+
             <div class="two-col-fields">
               <div class="customer-row">
                 <label for="customer-name">Cliente (opcional)</label>
@@ -274,7 +286,7 @@
                 <th>Medida</th>
                 <th>Tipo</th>
                 <th>Descripción</th>
-                <th class="text-right">Precio</th>
+                <th id="inventory-price-th" class="text-right price-col-header">Precio</th>
                 <th class="text-center">Unidades disponibles</th>
                 <th class="text-right">Acciones</th>
               </tr>
@@ -446,6 +458,17 @@
           </div>
         </div>
 
+        <div class="form-field full-width">
+          <div class="store-prices-header-row">
+            <label>Precios por Tienda / Sucursal (MXN $)</label>
+            <button id="recalc-store-prices-btn" class="btn-ghost btn-sm" type="button">
+              Calcular auto con precio base
+            </button>
+          </div>
+          <p class="field-hint">Personaliza cuánto cuesta esta llanta en cada una de las 9 sucursales:</p>
+          <div id="tire-store-prices-inputs" class="store-prices-grid"></div>
+        </div>
+
         <div class="form-field">
           <label for="tire-description">Descripción *</label>
           <textarea
@@ -570,6 +593,7 @@
   <script defer src="js/data.js"></script>
   <script defer src="js/utils.js"></script>
   <script defer src="js/state.js"></script>
+  <script defer src="js/api.js"></script>
   <script defer src="js/gallery.js"></script>
   <script defer src="js/pos.js"></script>
   <script defer src="js/detailModal.js"></script>

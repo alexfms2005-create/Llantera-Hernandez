@@ -5,12 +5,14 @@
   const {
     $,
     state,
+    STORES,
     escapeHtml,
     formatMoney,
     parseTireSize,
     getStockBadgeInfo,
     getTireById,
     getCartQty,
+    getTirePrice,
     buildTireGallery,
     showToast,
     bindBackdropClose,
@@ -36,6 +38,8 @@
     const tire = getTireById(state.activeDetailTireId);
     if (!tire) return closeTireDetailModal();
 
+    const currentStore = state.selectedStore;
+    const currentPrice = getTirePrice(tire, currentStore);
     const gallery = buildTireGallery(tire);
     const safeIdx = Math.min(state.detailPhotoIndex, gallery.length - 1);
     const activePhoto = gallery[safeIdx];
@@ -59,6 +63,7 @@
     const relatedHtml = getRecommendedTires(tire)
       .map((rel) => {
         const relBadge = getStockBadgeInfo(rel.stock);
+        const relPrice = getTirePrice(rel, currentStore);
         return `
           <button class="related-card" type="button" data-related-tire="${escapeHtml(rel.id)}">
             <div>
@@ -68,12 +73,32 @@
               <span class="tire-size-badge">${escapeHtml(rel.size)}</span>
             </div>
             <div style="margin-top:0.45rem;">
-              <div class="related-price">${formatMoney(rel.price)}</div>
+              <div class="related-price">${formatMoney(relPrice)}</div>
               <span class="stock-badge ${relBadge.className}" style="display:inline-block;margin-top:0.25rem;">${relBadge.label}</span>
             </div>
           </button>`;
       })
       .join("");
+
+    const storeRowsHtml = STORES.map((s) => {
+      const p = getTirePrice(tire, s);
+      const isSelected = s === currentStore;
+      return `
+        <tr class="${isSelected ? "active-store-row" : ""}">
+          <td>
+            <strong>${escapeHtml(s)}</strong>
+            ${isSelected ? '<span class="active-store-pill">Activa</span>' : ""}
+          </td>
+          <td class="text-right"><strong>${formatMoney(p)}</strong></td>
+          <td class="text-right">
+            ${
+              isSelected
+                ? '<span class="cart-item-meta">Seleccionada</span>'
+                : `<button class="btn-ghost btn-xs" type="button" data-switch-detail-store="${escapeHtml(s)}">Elegir</button>`
+            }
+          </td>
+        </tr>`;
+    }).join("");
 
     $("tire-detail-body").innerHTML = `
       <div class="detail-main-grid">
@@ -86,11 +111,14 @@
         </div>
 
         <div class="detail-buy-box">
-          <span class="detail-condition">Llanta nueva · ${escapeHtml(tire.category)}</span>
+          <div class="detail-top-tags">
+            <span class="detail-condition">Llanta nueva · ${escapeHtml(tire.category)}</span>
+            <span class="detail-store-badge">Tienda: <strong>${escapeHtml(currentStore)}</strong></span>
+          </div>
           <h2 id="detail-title" class="detail-title">${escapeHtml(tire.brand)} ${escapeHtml(tire.model)} — ${escapeHtml(tire.size)}</h2>
           <div class="detail-price-wrap">
-            <span class="detail-price">${formatMoney(tire.price)}</span>
-            <span class="detail-pack-price">Juego de 4 llantas: ${formatMoney(tire.price * 4)}</span>
+            <span class="detail-price">${formatMoney(currentPrice)}</span>
+            <span class="detail-pack-price">Juego de 4 llantas: ${formatMoney(currentPrice * 4)}</span>
           </div>
           <div class="price-stock-row">
             <span class="stock-badge ${badge.className}">${badge.label}</span>
@@ -137,7 +165,22 @@
 
       <div class="detail-specs-section">
         <div>
-          <h4>Descripción del producto</h4>
+          <h4>Precios en las 9 Sucursales</h4>
+          <p class="cart-item-meta" style="margin-bottom:0.75rem;">Cada sucursal cuenta con su propia lista de precios:</p>
+          <div class="detail-stores-table-wrap">
+            <table class="specs-table">
+              <thead>
+                <tr>
+                  <th>Sucursal</th>
+                  <th class="text-right">Precio Unitario</th>
+                  <th class="text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody>${storeRowsHtml}</tbody>
+            </table>
+          </div>
+
+          <h4 style="margin-top:1.5rem;">Descripción del producto</h4>
           <p style="margin:0;color:var(--ink-muted);font-size:0.94rem;line-height:1.6;">${escapeHtml(tire.description)}</p>
         </div>
         <div>
@@ -151,7 +194,7 @@
             <tr><th>Diámetro de rin</th><td>${escapeHtml(dims.rim)}</td></tr>
             <tr><th>Categoría / Uso</th><td>${escapeHtml(tire.category)}</td></tr>
             <tr><th>Índice / Construcción</th><td>${escapeHtml(tire.specs || "Radial Tubeless (Sin cámara)")}</td></tr>
-            <tr><th>Stock en tienda</th><td>${tire.stock} unidades</td></tr>
+            <tr><th>Stock en inventario</th><td>${tire.stock} unidades</td></tr>
           </tbody></table>
         </div>
       </div>
@@ -201,6 +244,11 @@
         state.detailQty = Number(quick.dataset.detailSetQty);
         return renderTireDetail();
       }
+      const switchStoreBtn = e.target.closest("[data-switch-detail-store]");
+      if (switchStoreBtn) {
+        POS.setStore(switchStoreBtn.dataset.switchDetailStore);
+        return renderTireDetail();
+      }
       if (e.target.closest("#detail-add-ticket-btn") && state.activeDetailTireId && state.detailQty > 0) {
         POS.addToCart(state.activeDetailTireId, state.detailQty);
         showToast(`Agregadas ${state.detailQty} unidad(es) al ticket.`);
@@ -217,8 +265,8 @@
     });
   }
 
+  POS.renderTireDetail = renderTireDetail;
   POS.openTireDetailModal = openTireDetailModal;
   POS.closeTireDetailModal = closeTireDetailModal;
   POS.bindDetailModalEvents = bindDetailModalEvents;
 })();
-

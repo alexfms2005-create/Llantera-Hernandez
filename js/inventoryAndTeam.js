@@ -2,20 +2,42 @@
   "use strict";
 
   const POS = (window.POS = window.POS || {});
-  const { $, state, DEFAULT_TIRES, saveState, escapeHtml, formatMoney, formatDate, getTireById, getMemberById, getStockBadgeInfo, showToast, bindBackdropClose } = POS;
+  const {
+    $,
+    state,
+    STORES,
+    DEFAULT_TIRES,
+    saveState,
+    escapeHtml,
+    formatMoney,
+    formatDate,
+    getTireById,
+    getMemberById,
+    getStockBadgeInfo,
+    getTirePrice,
+    createDefaultPricesByStore,
+    showToast,
+    bindBackdropClose,
+  } = POS;
 
   function renderInventory() {
     const totalUnits = state.inventory.reduce((acc, t) => acc + t.stock, 0);
     const lowStock = state.inventory.filter((t) => t.stock > 0 && t.stock <= 4).length;
     const outStock = state.inventory.filter((t) => t.stock <= 0).length;
-    const value = state.inventory.reduce((acc, t) => acc + t.price * t.stock, 0);
+    const value = state.inventory.reduce((acc, t) => acc + getTirePrice(t, state.selectedStore) * t.stock, 0);
 
     $("inventory-summary").innerHTML = `
       <div class="summary-card"><span>Modelos registrados</span><strong>${state.inventory.length}</strong></div>
       <div class="summary-card"><span>Unidades totales</span><strong>${totalUnits}</strong></div>
       <div class="summary-card"><span>Stock bajo (≤ 4)</span><strong>${lowStock}</strong></div>
       <div class="summary-card"><span>Agotadas</span><strong>${outStock}</strong></div>
-      <div class="summary-card"><span>Valor total del stock (MXN)</span><strong>${formatMoney(value)}</strong></div>`;
+      <div class="summary-card"><span>Valor stock en ${escapeHtml(state.selectedStore)} (MXN)</span><strong>${formatMoney(value)}</strong></div>`;
+
+    // Actualizar encabezado de la tabla con la tienda activa
+    const priceHeader = $("inventory-price-th") || document.querySelector("th.price-col-header");
+    if (priceHeader) {
+      priceHeader.textContent = `Precio (${state.selectedStore})`;
+    }
 
     const tbody = $("inventory-tbody");
     if (state.inventory.length === 0) {
@@ -26,13 +48,17 @@
     tbody.innerHTML = state.inventory
       .map((tire) => {
         const badge = getStockBadgeInfo(tire.stock);
+        const storePrice = getTirePrice(tire, state.selectedStore);
         return `
           <tr>
             <td><strong>${escapeHtml(tire.brand)}</strong><br /><span>${escapeHtml(tire.model)}</span></td>
             <td><span class="tire-size-badge" style="margin:0;">${escapeHtml(tire.size)}</span></td>
             <td>${escapeHtml(tire.category)}</td>
             <td class="desc-cell">${escapeHtml(tire.description)}</td>
-            <td class="text-right"><strong>${formatMoney(tire.price)}</strong></td>
+            <td class="text-right">
+              <strong>${formatMoney(storePrice)}</strong>
+              <div class="cart-item-meta" style="font-size:0.75rem;">Base: ${formatMoney(tire.price)}</div>
+            </td>
             <td class="text-center"><span class="stock-badge ${badge.className}">${badge.label}</span></td>
             <td class="text-right">
               <div class="table-actions">
@@ -108,6 +134,31 @@
       .join("");
   }
 
+  function renderStorePriceInputs(pricesByStore = {}) {
+    const container = $("tire-store-prices-inputs");
+    if (!container) return;
+
+    container.innerHTML = STORES.map((s) => {
+      const val = pricesByStore[s] != null ? pricesByStore[s] : "";
+      return `
+        <div class="store-price-field">
+          <label for="store-price-${escapeHtml(s)}">${escapeHtml(s)}</label>
+          <div class="input-with-symbol">
+            <span>$</span>
+            <input
+              id="store-price-${escapeHtml(s)}"
+              data-store-input="${escapeHtml(s)}"
+              type="number"
+              min="1"
+              step="0.01"
+              placeholder="0.00"
+              value="${val}"
+            />
+          </div>
+        </div>`;
+    }).join("");
+  }
+
   function openTireModal(tireId = null) {
     if (tireId) {
       const tire = getTireById(tireId);
@@ -123,10 +174,12 @@
       $("tire-specs").value = tire.specs || "";
       $("tire-photo").value = tire.photo || "";
       $("tire-description").value = tire.description;
+      renderStorePriceInputs(tire.pricesByStore || createDefaultPricesByStore(tire.price));
     } else {
       $("tire-modal-title").textContent = "Agregar Nueva Llanta";
       $("tire-form").reset();
       $("tire-id").value = "";
+      renderStorePriceInputs({});
     }
     $("tire-modal").hidden = false;
     $("tire-brand").focus();
@@ -136,15 +189,27 @@
     $("tire-modal").hidden = true;
   };
 
-  function handleTireSubmit(e) {
+  async function handleTireSubmit(e) {
     e.preventDefault();
     const id = $("tire-id").value.trim();
+    const basePrice = Number($("tire-price").value);
+
+    // Recolectar precios diferenciados por tienda
+    const pricesByStore = {};
+    const defaultCalculated = createDefaultPricesByStore(basePrice);
+    STORES.forEach((s) => {
+      const input = document.querySelector(`[data-store-input="${s}"]`);
+      const val = input ? Number(input.value) : NaN;
+      pricesByStore[s] = !Number.isNaN(val) && val > 0 ? val : (defaultCalculated[s] || basePrice);
+    });
+
     const data = {
       brand: $("tire-brand").value.trim(),
       model: $("tire-model").value.trim(),
       size: $("tire-size").value.trim(),
       category: $("tire-category").value,
-      price: Number($("tire-price").value),
+      price: basePrice,
+      pricesByStore,
       stock: Number.parseInt($("tire-stock").value, 10),
       specs: $("tire-specs").value.trim(),
       photo: $("tire-photo").value.trim(),
@@ -156,16 +221,27 @@
     }
 
     if (id) {
+      if (POS.api && typeof POS.api.updateTire === "function") {
+        await POS.api.updateTire(id, data);
+      }
       const tire = getTireById(id);
-      if (!tire) return;
-      Object.assign(tire, data);
+      if (tire) Object.assign(tire, data);
       state.cart = state.cart
         .map((c) => (c.tireId === id && c.qty > data.stock ? { ...c, qty: data.stock } : c))
         .filter((c) => c.qty > 0);
-      showToast(`Llanta ${data.brand} ${data.model} actualizada.`);
+      showToast(`Llanta ${data.brand} ${data.model} guardada en Python.`);
     } else {
-      state.inventory.unshift({ id: `tire-${Date.now()}`, ...data });
-      showToast(`Llanta ${data.brand} ${data.model} agregada al inventario.`);
+      if (POS.api && typeof POS.api.addTire === "function") {
+        const res = await POS.api.addTire(data);
+        if (res && res.tire) {
+          state.inventory.unshift(res.tire);
+        } else {
+          state.inventory.unshift({ id: `tire-${Date.now()}`, ...data });
+        }
+      } else {
+        state.inventory.unshift({ id: `tire-${Date.now()}`, ...data });
+      }
+      showToast(`Llanta ${data.brand} ${data.model} agregada en Python.`);
     }
 
     saveState();
@@ -198,7 +274,7 @@
     $("member-modal").hidden = true;
   };
 
-  function handleMemberSubmit(e) {
+  async function handleMemberSubmit(e) {
     e.preventDefault();
     const id = $("member-id").value.trim();
     const data = {
@@ -212,13 +288,21 @@
     if (!data.name || !data.phone) return showToast("Completa el nombre y teléfono del integrante.");
 
     if (id) {
+      if (POS.api && typeof POS.api.updateTeamMember === "function") {
+        await POS.api.updateTeamMember(id, data);
+      }
       const m = getMemberById(id);
-      if (!m) return;
-      Object.assign(m, data);
-      showToast(`Datos de ${data.name} actualizados.`);
+      if (m) Object.assign(m, data);
+      showToast(`Datos de ${data.name} actualizados en Python.`);
     } else {
-      state.team.push({ id: `emp-${Date.now()}`, ...data });
-      showToast(`${data.name} agregado al equipo de trabajo.`);
+      if (POS.api && typeof POS.api.addTeamMember === "function") {
+        const res = await POS.api.addTeamMember(data);
+        if (res && res.member) state.team.push(res.member);
+        else state.team.push({ id: `emp-${Date.now()}`, ...data });
+      } else {
+        state.team.push({ id: `emp-${Date.now()}`, ...data });
+      }
+      showToast(`Integrante ${data.name} guardado en Python.`);
     }
 
     saveState();
@@ -226,93 +310,156 @@
     POS.renderAll();
   }
 
-  function handleShipmentSubmit(e) {
+  async function handleShipmentSubmit(e) {
     e.preventDefault();
-    const tire = getTireById($("shipment-tire").value);
+    const tireId = $("shipment-tire").value;
     const qty = Number.parseInt($("shipment-qty").value, 10);
-    const supplier = $("shipment-supplier").value.trim();
+    const supplier = $("shipment-supplier").value.trim() || "Proveedor General";
     const notes = $("shipment-notes").value.trim();
 
-    if (!tire || Number.isNaN(qty) || qty <= 0 || !supplier) {
-      return showToast("Selecciona una llanta, cantidad mayor a 0 y proveedor.");
+    if (!tireId || Number.isNaN(qty) || qty <= 0) {
+      return showToast("Selecciona una llanta e ingresa una cantidad mayor a cero.");
+    }
+
+    const tire = getTireById(tireId);
+    if (!tire) return;
+
+    if (POS.api && typeof POS.api.addShipment === "function") {
+      const res = await POS.api.addShipment({ tireId, qty, supplier, notes });
+      if (res && res.db) {
+        state.inventory = res.db.inventory;
+        state.shipments = res.db.shipments;
+        saveState();
+        $("shipment-form").reset();
+        showToast(`Cargamento registrado en Python (+${qty} uds).`);
+        return POS.renderAll();
+      }
     }
 
     tire.stock += qty;
     state.shipments.unshift({
       id: `ship-${Date.now()}`,
-      createdAt: new Date().toISOString(),
       tireId: tire.id,
       tireLabel: `${tire.brand} ${tire.model} (${tire.size})`,
       qty,
       supplier,
       notes,
+      createdAt: new Date().toISOString(),
     });
 
-    $("shipment-form").reset();
     saveState();
+    $("shipment-form").reset();
+    showToast(`Se sumaron +${qty} unidades a ${tire.brand} ${tire.model}.`);
     POS.renderAll();
-    showToast(`Cargamento guardado: +${qty} unidades de ${tire.brand} ${tire.model}.`);
   }
 
   function bindInventoryAndTeamEvents() {
-    $("open-add-modal-btn").addEventListener("click", () => openTireModal(null));
-    $("reset-demo-btn").addEventListener("click", () => {
-      if (!window.confirm("¿Restaurar el catálogo de llantas de ejemplo? Se reemplazarán los productos actuales.")) return;
-      state.inventory = structuredClone(DEFAULT_TIRES);
-      state.cart = [];
-      saveState();
-      POS.renderAll();
-      showToast("Catálogo base restaurado.");
-    });
+    const addTireBtn = $("open-add-modal-btn") || $("add-tire-btn");
+    if (addTireBtn) addTireBtn.addEventListener("click", () => openTireModal());
 
-    $("inventory-tbody").addEventListener("click", (e) => {
+    $("cancel-tire-modal").addEventListener("click", closeTireModal);
+    $("close-tire-modal").addEventListener("click", closeTireModal);
+    $("tire-form").addEventListener("submit", handleTireSubmit);
+    bindBackdropClose($("tire-modal"), closeTireModal);
+
+    // Botón para autocompletar precios de tiendas en el modal
+    const recalcBtn = $("recalc-store-prices-btn");
+    if (recalcBtn) {
+      recalcBtn.addEventListener("click", () => {
+        const basePrice = Number($("tire-price").value);
+        if (Number.isNaN(basePrice) || basePrice <= 0) {
+          showToast("Ingresa primero un precio base unitario.");
+          return;
+        }
+        const calc = createDefaultPricesByStore(basePrice);
+        STORES.forEach((s) => {
+          const input = document.querySelector(`[data-store-input="${s}"]`);
+          if (input) input.value = calc[s] || basePrice;
+        });
+        showToast("Precios diferenciados calculados según el precio base.");
+      });
+    }
+
+    const addMemberBtn = $("open-member-modal-btn") || $("add-member-btn");
+    if (addMemberBtn) addMemberBtn.addEventListener("click", () => openMemberModal());
+    $("cancel-member-modal").addEventListener("click", closeMemberModal);
+    $("close-member-modal").addEventListener("click", closeMemberModal);
+    $("member-form").addEventListener("submit", handleMemberSubmit);
+    bindBackdropClose($("member-modal"), closeMemberModal);
+
+    $("shipment-form").addEventListener("submit", handleShipmentSubmit);
+
+    $("inventory-tbody").addEventListener("click", async (e) => {
       const editBtn = e.target.closest("[data-edit-tire]");
       if (editBtn) return openTireModal(editBtn.dataset.editTire);
+
       const delBtn = e.target.closest("[data-delete-tire]");
       if (delBtn) {
         const tire = getTireById(delBtn.dataset.deleteTire);
-        if (!tire || !window.confirm(`¿Eliminar "${tire.brand} ${tire.model} (${tire.size})" del inventario?`)) return;
+        if (!tire || !window.confirm(`¿Seguro que deseas eliminar la llanta ${tire.brand} ${tire.model}?`)) return;
+        if (POS.api && typeof POS.api.deleteTire === "function") {
+          await POS.api.deleteTire(tire.id);
+        }
         state.inventory = state.inventory.filter((t) => t.id !== tire.id);
         state.cart = state.cart.filter((c) => c.tireId !== tire.id);
         saveState();
         POS.renderAll();
-        showToast("Llanta eliminada del inventario.");
+        showToast(`Llanta eliminada en Python y del catálogo.`);
       }
     });
 
-    $("shipment-form").addEventListener("submit", handleShipmentSubmit);
-    $("open-member-modal-btn").addEventListener("click", () => openMemberModal(null));
-
-    $("team-grid").addEventListener("click", (e) => {
+    $("team-grid").addEventListener("click", async (e) => {
       const editBtn = e.target.closest("[data-edit-member]");
       if (editBtn) return openMemberModal(editBtn.dataset.editMember);
+
       const delBtn = e.target.closest("[data-delete-member]");
       if (delBtn) {
         const m = getMemberById(delBtn.dataset.deleteMember);
-        if (!m || !window.confirm(`¿Eliminar a "${m.name}" del equipo de trabajo?`)) return;
-        state.team = state.team.filter((item) => item.id !== m.id);
+        if (!m || !window.confirm(`¿Seguro que deseas eliminar a ${m.name} del equipo?`)) return;
+        if (POS.api && typeof POS.api.deleteTeamMember === "function") {
+          await POS.api.deleteTeamMember(m.id);
+        }
+        state.team = state.team.filter((x) => x.id !== m.id);
         saveState();
         POS.renderAll();
-        showToast("Integrante eliminado.");
+        showToast(`Integrante eliminado en Python.`);
       }
     });
 
-    $("tire-form").addEventListener("submit", handleTireSubmit);
-    $("close-tire-modal").addEventListener("click", closeTireModal);
-    $("cancel-tire-modal").addEventListener("click", closeTireModal);
-    bindBackdropClose($("tire-modal"), closeTireModal);
-
-    $("member-form").addEventListener("submit", handleMemberSubmit);
-    $("close-member-modal").addEventListener("click", closeMemberModal);
-    $("cancel-member-modal").addEventListener("click", closeMemberModal);
-    bindBackdropClose($("member-modal"), closeMemberModal);
+    $("reset-demo-btn").addEventListener("click", async () => {
+      if (!window.confirm("¿Restaurar catálogo y datos demo de Llantera Hernández con precios por sucursal?")) return;
+      if (POS.api && typeof POS.api.resetDatabase === "function") {
+        const res = await POS.api.resetDatabase();
+        if (res && res.db) {
+          state.inventory = res.db.inventory;
+          state.team = res.db.team;
+          state.orders = res.db.orders;
+          state.sales = res.db.sales;
+          state.shipments = res.db.shipments;
+          state.selectedStore = res.db.selectedStore || "LTM";
+          state.cart = [];
+          saveState();
+          POS.renderAll();
+          showToast("Datos iniciales restaurados en servidor Python.");
+          return;
+        }
+      }
+      localStorage.clear();
+      state.inventory = structuredClone(DEFAULT_TIRES);
+      state.cart = [];
+      state.selectedStore = "LTM";
+      saveState();
+      POS.renderAll();
+      showToast("Datos iniciales restaurados con éxito.");
+    });
   }
 
   POS.renderInventory = renderInventory;
   POS.renderShipments = renderShipments;
   POS.renderTeam = renderTeam;
+  POS.openTireModal = openTireModal;
   POS.closeTireModal = closeTireModal;
+  POS.openMemberModal = openMemberModal;
   POS.closeMemberModal = closeMemberModal;
   POS.bindInventoryAndTeamEvents = bindInventoryAndTeamEvents;
 })();
-

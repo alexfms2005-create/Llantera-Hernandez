@@ -5,6 +5,7 @@
   const {
     $,
     state,
+    STORES,
     saveState,
     formatMoney,
     formatFolio,
@@ -14,6 +15,7 @@
     getCartQty,
     getStockBadgeInfo,
     getCartTotals,
+    getTirePrice,
     buildTireGallery,
   } = POS;
 
@@ -28,8 +30,25 @@
     $("nav-orders-badge").textContent = String(state.orders.filter((o) => o.status !== "Entregado").length);
   }
 
+  function renderStoreSelectors() {
+    const topSelect = $("store-select");
+    const cartSelect = $("cart-store-select");
+    const optionsHtml = STORES.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+    if (topSelect && (!topSelect.options || topSelect.options.length !== STORES.length)) {
+      topSelect.innerHTML = optionsHtml;
+    }
+    if (topSelect) topSelect.value = state.selectedStore;
+
+    if (cartSelect && (!cartSelect.options || cartSelect.options.length !== STORES.length)) {
+      cartSelect.innerHTML = optionsHtml;
+    }
+    if (cartSelect) cartSelect.value = state.selectedStore;
+  }
+
   function renderAssigneeSelect() {
     const select = $("order-assignee");
+    if (!select) return;
     const active = state.team.filter((m) => m.active);
     const prev = select.value;
 
@@ -66,6 +85,7 @@
         const inCart = getCartQty(tire.id);
         const remaining = tire.stock - inCart;
         const gallery = buildTireGallery(tire);
+        const price = getTirePrice(tire, state.selectedStore);
         const btnText =
           tire.stock <= 0
             ? "Sin existencias"
@@ -94,7 +114,10 @@
             </div>
             <div class="tire-card-bottom">
               <div class="price-stock-row">
-                <span class="tire-price">${formatMoney(tire.price)}</span>
+                <div class="price-stack">
+                  <span class="tire-price">${formatMoney(price)}</span>
+                  <span class="tire-store-tag">Tienda: <strong>${escapeHtml(state.selectedStore)}</strong></span>
+                </div>
                 <span class="stock-badge ${badge.className}">${badge.label}</span>
               </div>
               <button class="btn-primary btn-add-tire" type="button" data-add-tire="${escapeHtml(tire.id)}" ${remaining <= 0 ? "disabled" : ""}>
@@ -126,18 +149,19 @@
       cartEl.innerHTML = `
         <div class="cart-empty">
           <img src="Imagenes/Iniciar%20pedido.png" alt="Iniciar pedido" />
-          <span>Selecciona llantas del catálogo para iniciar un pedido o venta.</span>
+          <span>Selecciona llantas del catálogo para iniciar un pedido o venta en <strong>${escapeHtml(state.selectedStore)}</strong>.</span>
         </div>`;
     } else {
       cartEl.innerHTML = state.cart
         .map((item) => {
           const tire = getTireById(item.tireId);
+          const unitPrice = getTirePrice(tire, state.selectedStore);
           return `
             <div class="cart-item">
               <div class="cart-item-head">
                 <div>
                   <div class="cart-item-name">${escapeHtml(tire.brand)} ${escapeHtml(tire.model)}</div>
-                  <div class="cart-item-meta">${escapeHtml(tire.size)} · ${formatMoney(tire.price)} c/u · Stock: ${tire.stock}</div>
+                  <div class="cart-item-meta">${escapeHtml(tire.size)} · ${formatMoney(unitPrice)} c/u (${escapeHtml(state.selectedStore)}) · Stock: ${tire.stock}</div>
                 </div>
                 <button class="icon-btn" type="button" title="Quitar" data-remove-tire="${escapeHtml(tire.id)}">&times;</button>
               </div>
@@ -147,7 +171,7 @@
                   <span>${item.qty}</span>
                   <button type="button" data-step-tire="${escapeHtml(tire.id)}" data-delta="1" ${item.qty >= tire.stock ? "disabled" : ""}>+</button>
                 </div>
-                <span class="cart-item-subtotal">${formatMoney(tire.price * item.qty)}</span>
+                <span class="cart-item-subtotal">${formatMoney(unitPrice * item.qty)}</span>
               </div>
             </div>`;
         })
@@ -241,16 +265,19 @@
       change = cashReceived - totals.total;
     }
 
+    const currentStore = state.selectedStore || STORES[0];
+
     const items = state.cart.map((item) => {
       const tire = getTireById(item.tireId);
       tire.stock -= item.qty;
+      const unitPrice = getTirePrice(tire, currentStore);
       return {
         tireId: tire.id,
         name: `${tire.brand} ${tire.model}`,
         size: tire.size,
-        unitPrice: tire.price,
+        unitPrice,
         qty: item.qty,
-        lineTotal: tire.price * item.qty,
+        lineTotal: unitPrice * item.qty,
       };
     });
 
@@ -258,7 +285,8 @@
       folio: state.nextFolio++,
       createdAt: new Date().toISOString(),
       customer: $("customer-name").value.trim() || "Público en general",
-      assignee: $("order-assignee").value || "Mostrador",
+      store: currentStore,
+      assignee: $("order-assignee")?.value || "Mostrador",
       paymentMethod: method,
       items,
       ...totals,
@@ -273,33 +301,58 @@
     return payload;
   }
 
-  function completeSale() {
+  async function completeSale() {
     if (state.cart.length === 0) return;
     const payload = buildPayload();
     if (!payload) return;
+
+    if (POS.api && typeof POS.api.processSale === "function") {
+      const res = await POS.api.processSale({ ...payload, isOrder: false });
+      if (res && res.record) {
+        state.sales.unshift(res.record);
+        saveState();
+        POS.renderAll();
+        POS.openReceiptModal(res.record);
+        showToast(`Venta ${formatFolio(res.record.folio)} guardada en servidor Python (${res.record.store}).`);
+        return;
+      }
+    }
 
     const sale = { id: `sale-${Date.now()}`, ...payload };
     state.sales.unshift(sale);
     saveState();
     POS.renderAll();
     POS.openReceiptModal(sale);
-    showToast(`Venta ${formatFolio(sale.folio)} terminada.`);
+    showToast(`Venta ${formatFolio(sale.folio)} registrada (${sale.store}).`);
   }
 
-  function createPendingOrder() {
+  async function createPendingOrder() {
     if (state.cart.length === 0) return;
     const payload = buildPayload();
     if (!payload) return;
+
+    if (POS.api && typeof POS.api.processSale === "function") {
+      const res = await POS.api.processSale({ ...payload, isOrder: true });
+      if (res && res.record) {
+        state.orders.unshift(res.record);
+        saveState();
+        POS.renderAll();
+        showToast(`Pedido ${formatFolio(res.record.folio)} guardado en Python para ${res.record.store}.`);
+        POS.switchView("orders");
+        return;
+      }
+    }
 
     const order = { id: `ord-${Date.now()}`, status: "Pendiente", ...payload };
     state.orders.unshift(order);
     saveState();
     POS.renderAll();
-    showToast(`Pedido ${formatFolio(order.folio)} agregado a Pendientes.`);
+    showToast(`Pedido ${formatFolio(order.folio)} guardado para ${order.store}.`);
     POS.switchView("orders");
   }
 
   function renderPOS() {
+    renderStoreSelectors();
     renderAssigneeSelect();
     renderCatalog();
     renderCart();
@@ -323,6 +376,20 @@
       state.onlyAvailable = e.target.checked;
       renderCatalog();
     });
+
+    const topStoreSelect = $("store-select");
+    if (topStoreSelect) {
+      topStoreSelect.addEventListener("change", (e) => {
+        POS.setStore(e.target.value);
+      });
+    }
+
+    const cartStoreSelect = $("cart-store-select");
+    if (cartStoreSelect) {
+      cartStoreSelect.addEventListener("change", (e) => {
+        POS.setStore(e.target.value);
+      });
+    }
 
     $("catalog-grid").addEventListener("click", (e) => {
       const addBtn = e.target.closest("[data-add-tire]");
@@ -350,8 +417,8 @@
   }
 
   POS.renderTopbarStats = renderTopbarStats;
+  POS.renderStoreSelectors = renderStoreSelectors;
   POS.renderPOS = renderPOS;
   POS.addToCart = addToCart;
   POS.bindPosEvents = bindPosEvents;
 })();
-
