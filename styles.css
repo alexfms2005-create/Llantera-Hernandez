@@ -52,36 +52,6 @@ textarea {
   font: inherit;
 }
 
-/* Scrollbars modernos de la plataforma (Rojo y Negro Carbono) */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(14, 14, 18, 0.85);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(225, 29, 72, 0.45);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-red);
-  box-shadow: 0 0 10px rgba(225, 29, 72, 0.8);
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(225, 29, 72, 0.5) rgba(14, 14, 18, 0.85);
-}
-
 /* Helpers de íconos con imágenes */
 .icon-frame {
   width: 34px;
@@ -541,11 +511,31 @@ textarea {
 .cart-items {
   padding: 0.75rem 1.1rem;
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
   min-height: 120px;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  scrollbar-width: thin;
+  scrollbar-color: #d4d4d8 transparent;
+}
+
+.cart-items::-webkit-scrollbar {
+  width: 5px;
+}
+
+.cart-items::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cart-items::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 999px;
+}
+
+.cart-items::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
 }
 
 .cart-empty {
