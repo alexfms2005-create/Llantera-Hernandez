@@ -34,10 +34,14 @@
     const topSelect = $("store-select");
     const cartSelect = $("cart-store-select");
     const label = $("selected-store-label");
+    const cartLabel = $("cart-store-name-label");
     const optionsList = $("custom-store-options-list");
 
     if (label) {
       label.textContent = state.selectedStore;
+    }
+    if (cartLabel) {
+      cartLabel.textContent = state.selectedStore;
     }
 
     if (optionsList) {
@@ -425,6 +429,17 @@
         menu.hidden = true;
         trigger.setAttribute("aria-expanded", "false");
         trigger.classList.remove("menu-open");
+      });
+    }
+
+    const cartChangeBtn = $("cart-change-store-btn");
+    if (cartChangeBtn && trigger && menu) {
+      cartChangeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        menu.hidden = false;
+        trigger.setAttribute("aria-expanded", "true");
+        trigger.classList.add("menu-open");
+        trigger.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     }
 

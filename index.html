@@ -131,9 +131,21 @@
           <div id="cart-items" class="cart-items"></div>
 
           <div class="cart-footer">
-            <div class="customer-row cart-store-row">
-              <label for="cart-store-select">Tienda / Sucursal del cliente</label>
-              <select id="cart-store-select" aria-label="Tienda del cliente"></select>
+            <div class="cart-store-banner" id="cart-store-banner">
+              <div class="cart-store-banner-top">
+                <span class="cart-store-pill-tag">SUCURSAL ASIGNADA</span>
+                <span class="cart-store-sync-badge"><span class="sync-dot"></span> Automática</span>
+              </div>
+              <div class="cart-store-active-row">
+                <div class="cart-store-info">
+                  <strong class="cart-store-title" id="cart-store-name-label">LTM</strong>
+                  <span class="cart-store-desc">Precios y catálogo aplicados para esta sucursal</span>
+                </div>
+                <button type="button" class="btn-ghost btn-xs cart-change-store-btn" id="cart-change-store-btn" title="Cambiar de sucursal">
+                  Cambiar
+                </button>
+              </div>
+              <select id="cart-store-select" class="sr-only" aria-label="Tienda del cliente"></select>
             </div>
 
             <div class="two-col-fields">
