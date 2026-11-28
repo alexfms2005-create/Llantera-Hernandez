@@ -52,6 +52,36 @@ textarea {
   font: inherit;
 }
 
+/* Scrollbars modernos de la plataforma (Rojo y Negro Carbono) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(14, 14, 18, 0.85);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(225, 29, 72, 0.45);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-red);
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.8);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(225, 29, 72, 0.5) rgba(14, 14, 18, 0.85);
+}
+
 /* Helpers de íconos con imágenes */
 .icon-frame {
   width: 34px;
@@ -1933,8 +1963,9 @@ textarea {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  min-width: 260px;
-  background: rgba(14, 14, 18, 0.97);
+  width: 275px;
+  box-sizing: border-box;
+  background: rgba(14, 14, 18, 0.98);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 30, 30, 0.35);
@@ -1943,6 +1974,7 @@ textarea {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05);
   z-index: 1000;
   animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
 }
 
 @keyframes dropdownFadeIn {
@@ -1965,14 +1997,39 @@ textarea {
   color: var(--ink-soft);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   margin-bottom: 0.35rem;
+  user-select: none;
 }
 
 .store-menu-list {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  max-height: 320px;
+  gap: 0.22rem;
+  max-height: 380px;
+  overflow-x: hidden !important;
   overflow-y: auto;
+  box-sizing: border-box;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(225, 29, 72, 0.5) rgba(14, 14, 18, 0.8);
+}
+
+.store-menu-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.store-menu-list::-webkit-scrollbar-track {
+  background: rgba(14, 14, 18, 0.8);
+  border-radius: 999px;
+}
+
+.store-menu-list::-webkit-scrollbar-thumb {
+  background: rgba(225, 29, 72, 0.5);
+  border-radius: 999px;
+}
+
+.store-menu-list::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-red);
+  box-shadow: 0 0 8px rgba(225, 29, 72, 0.8);
 }
 
 .custom-store-item {
@@ -1980,7 +2037,8 @@ textarea {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 0.55rem 0.75rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
