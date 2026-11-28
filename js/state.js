@@ -2,7 +2,42 @@
   "use strict";
 
   const POS = (window.POS = window.POS || {});
-  const { STORAGE_KEYS, STORES, DEFAULT_TIRES, DEFAULT_TEAM, DEFAULT_ORDERS, DEFAULT_SHIPMENTS, createDefaultPricesByStore, $ } = POS;
+
+  const STORES = (POS.STORES = [
+    "LTM",
+    "123",
+    "Ozumbilla",
+    "Tizayuca",
+    "Tepojaco",
+    "Zumpango",
+    "Full Tires",
+    "Palomas",
+    "Herradura",
+  ]);
+
+  const createDefaultPricesByStore = (POS.createDefaultPricesByStore = (basePrice) => ({
+    "LTM": basePrice,
+    "123": Math.max(100, Math.round((basePrice * 0.98) / 10) * 10),
+    "Ozumbilla": Math.round((basePrice * 1.025) / 10) * 10,
+    "Tizayuca": Math.round((basePrice * 0.99) / 10) * 10,
+    "Tepojaco": Math.round((basePrice * 1.015) / 10) * 10,
+    "Zumpango": Math.round((basePrice * 0.995) / 10) * 10,
+    "Full Tires": Math.max(100, Math.round((basePrice * 0.96) / 10) * 10),
+    "Palomas": Math.round((basePrice * 1.03) / 10) * 10,
+    "Herradura": Math.round((basePrice * 1.02) / 10) * 10,
+  }));
+
+  const STORAGE_KEYS = {
+    INVENTORY: "llantera_hernandez_inventory_v1",
+    SALES: "llantera_hernandez_sales_v1",
+    ORDERS: "llantera_hernandez_orders_v1",
+    SHIPMENTS: "llantera_hernandez_shipments_v1",
+    TEAM: "llantera_hernandez_team_v1",
+    FOLIO: "llantera_hernandez_folio_v1",
+    STORE: "llantera_hernandez_selected_store_v1",
+  };
+
+  const { $ } = POS;
 
   function loadStorage(key, fallback) {
     try {
@@ -13,30 +48,17 @@
     }
   }
 
-  const loadedInventory = loadStorage(STORAGE_KEYS.INVENTORY, DEFAULT_TIRES);
-  // Migración / verificación para asegurar que cada llanta tenga pricesByStore para todas las sucursales
-  loadedInventory.forEach((tire) => {
-    if (!tire.pricesByStore || typeof tire.pricesByStore !== "object") {
-      tire.pricesByStore = createDefaultPricesByStore(Number(tire.price || 0));
-    } else {
-      STORES.forEach((st) => {
-        if (tire.pricesByStore[st] === undefined || tire.pricesByStore[st] === null) {
-          tire.pricesByStore[st] = Number(tire.price || 0);
-        }
-      });
-    }
-  });
-
+  const loadedInventory = loadStorage(STORAGE_KEYS.INVENTORY, []);
   const savedStore = loadStorage(STORAGE_KEYS.STORE, STORES[0]);
   const initialStore = STORES.includes(savedStore) ? savedStore : STORES[0];
 
   POS.state = {
     inventory: loadedInventory,
     sales: loadStorage(STORAGE_KEYS.SALES, []),
-    orders: loadStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS),
-    shipments: loadStorage(STORAGE_KEYS.SHIPMENTS, DEFAULT_SHIPMENTS),
-    team: loadStorage(STORAGE_KEYS.TEAM, DEFAULT_TEAM),
-    nextFolio: loadStorage(STORAGE_KEYS.FOLIO, 1),
+    orders: loadStorage(STORAGE_KEYS.ORDERS, []),
+    shipments: loadStorage(STORAGE_KEYS.SHIPMENTS, []),
+    team: loadStorage(STORAGE_KEYS.TEAM, []),
+    nextFolio: loadStorage(STORAGE_KEYS.FOLIO, 1001),
     selectedStore: initialStore,
     cart: [],
     searchQuery: "",

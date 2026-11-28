@@ -2,7 +2,14 @@
   "use strict";
 
   const POS = (window.POS = window.POS || {});
-  const { $, state, saveState, ORDER_STATUS_META, escapeHtml, formatMoney, formatFolio, formatDate, showToast, bindBackdropClose } = POS;
+  const { $, state, saveState, escapeHtml, formatMoney, formatFolio, formatDate, showToast, bindBackdropClose } = POS;
+
+  const ORDER_STATUS_META = {
+    Pendiente: { label: "Pendiente", icon: "Imagenes/Pendientes.png", next: "Cargando", nextLabel: "Pasar a En proceso" },
+    Cargando: { label: "En proceso", icon: "Imagenes/Cargando.png", next: "Espera de entregar", nextLabel: "Listo para entregar" },
+    "Espera de entregar": { label: "Espera de entregar", icon: "Imagenes/Espera%20de%20entregar.png", next: "Entregado", nextLabel: "Marcar Entregado" },
+    Entregado: { label: "Entregado", icon: "Imagenes/Entregado.png", next: null, nextLabel: null },
+  };
 
   function renderOrders() {
     const countBy = (status) => state.orders.filter((o) => o.status === status).length;

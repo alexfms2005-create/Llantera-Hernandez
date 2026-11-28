@@ -6,7 +6,6 @@
     $,
     state,
     STORES,
-    DEFAULT_TIRES,
     saveState,
     escapeHtml,
     formatMoney,
@@ -445,12 +444,11 @@
         }
       }
       localStorage.clear();
-      state.inventory = structuredClone(DEFAULT_TIRES);
       state.cart = [];
       state.selectedStore = "LTM";
       saveState();
       POS.renderAll();
-      showToast("Datos iniciales restaurados con éxito.");
+      showToast("Datos iniciales restaurados.");
     });
   }
 
