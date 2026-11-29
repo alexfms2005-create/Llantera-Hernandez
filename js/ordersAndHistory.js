@@ -12,19 +12,33 @@
   };
 
   function renderOrders() {
-    const countBy = (status) => state.orders.filter((o) => o.status === status).length;
-    $("count-order-all").textContent = String(state.orders.length);
+    const currentStore = state.selectedStore || "LTM";
+    const filterByStore = state.storeFilterOnly !== false;
+    const toggleBtnText = $("toggle-orders-store-text");
+    if (toggleBtnText) {
+      toggleBtnText.textContent = filterByStore ? `📍 Solo ${currentStore}` : "🌐 Todas las sucursales";
+    }
+
+    const baseOrders = filterByStore
+      ? state.orders.filter((o) => (o.store || "LTM") === currentStore)
+      : state.orders;
+
+    const countBy = (status) => baseOrders.filter((o) => o.status === status).length;
+    $("count-order-all").textContent = String(baseOrders.length);
     $("count-order-pending").textContent = String(countBy("Pendiente"));
     $("count-order-loading").textContent = String(countBy("Cargando"));
     $("count-order-waiting").textContent = String(countBy("Espera de entregar"));
     $("count-order-delivered").textContent = String(countBy("Entregado"));
 
-    const list = state.orderFilter === "Todos" ? state.orders : state.orders.filter((o) => o.status === state.orderFilter);
+    const list = state.orderFilter === "Todos" ? baseOrders : baseOrders.filter((o) => o.status === state.orderFilter);
     const grid = $("orders-grid");
 
     if (list.length === 0) {
       const icon = ORDER_STATUS_META[state.orderFilter]?.icon || "Imagenes/Pendientes.png";
-      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><img src="${icon}" alt="Sin pedidos" /><span>No hay pedidos en esta etapa.</span></div>`;
+      const scopeMsg = filterByStore
+        ? `No hay pedidos para sucursal ${escapeHtml(currentStore)} en esta etapa.`
+        : "No hay pedidos en esta etapa.";
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><img src="${icon}" alt="Sin pedidos" /><span>${scopeMsg}</span></div>`;
       return;
     }
 
@@ -35,12 +49,14 @@
           .map((it) => `<div><strong>${it.qty}x</strong> ${escapeHtml(it.name)} (${escapeHtml(it.size)}) — ${formatMoney(it.lineTotal)}</div>`)
           .join("");
 
+        const folioText = order.folioCode || (POS.formatStoreFolio ? POS.formatStoreFolio(order.store || "LTM", order.folio) : formatFolio(order.folio));
+
         return `
           <article class="order-card ${order.status === "Entregado" ? "status-delivered" : ""}">
             <div>
               <div class="order-card-head">
                 <div>
-                  <strong>Pedido ${formatFolio(order.folio)}</strong>
+                  <strong>Pedido #${escapeHtml(folioText)}</strong>
                   <div class="cart-item-meta">${escapeHtml(order.customer)} · ${escapeHtml(formatDate(order.createdAt))}</div>
                   <div class="cart-item-meta">Sucursal: <strong class="order-store-highlight">${escapeHtml(order.store || "LTM")}</strong> · Atiende: <strong>${escapeHtml(order.assignee || "Mostrador")}</strong></div>
                 </div>
@@ -102,23 +118,39 @@
 
   function renderHistory() {
     const container = $("history-list");
-    if (state.sales.length === 0) {
-      container.innerHTML = `<div class="empty-state"><img src="Imagenes/Descarga%20de%20ticket.png" alt="Sin ventas" /><span>Aún no se han registrado ventas.</span></div>`;
+    const currentStore = state.selectedStore || "LTM";
+    const filterByStore = state.storeFilterOnly !== false;
+    const toggleHistoryText = $("toggle-history-store-text");
+    if (toggleHistoryText) {
+      toggleHistoryText.textContent = filterByStore ? `📍 Solo ${currentStore}` : "🌐 Todas las sucursales";
+    }
+
+    const baseSales = filterByStore
+      ? state.sales.filter((s) => (s.store || "LTM") === currentStore)
+      : state.sales;
+
+    if (baseSales.length === 0) {
+      const scopeMsg = filterByStore
+        ? `Aún no se han registrado ventas en sucursal ${escapeHtml(currentStore)}.`
+        : "Aún no se han registrado ventas.";
+      container.innerHTML = `<div class="empty-state"><img src="Imagenes/Descarga%20de%20ticket.png" alt="Sin ventas" /><span>${scopeMsg}</span></div>`;
       return;
     }
 
-    container.innerHTML = state.sales
+    container.innerHTML = baseSales
       .map((sale) => {
         const summary = sale.items.map((it) => `${it.qty}x ${it.name} (${it.size})`).join(" · ");
+        const folioText = sale.folioCode || (POS.formatStoreFolio ? POS.formatStoreFolio(sale.store || "LTM", sale.folio) : formatFolio(sale.folio));
+        const meta = POS.getStoreMeta ? POS.getStoreMeta(sale.store || "LTM") : null;
         return `
           <article class="history-card">
             <div class="history-meta-wrap">
               <span class="icon-frame"><img src="Imagenes/7.%20Terminado.png" alt="Terminado" /></span>
               <div class="history-meta">
-                <h3>Ticket ${formatFolio(sale.folio)} — ${escapeHtml(sale.customer)}</h3>
+                <h3>Ticket #${escapeHtml(folioText)} — ${escapeHtml(sale.customer)}</h3>
                 <p>
                   ${escapeHtml(formatDate(sale.createdAt, "medium"))} · 
-                  Sucursal: <strong class="order-store-highlight">${escapeHtml(sale.store || "LTM")}</strong> · 
+                  Sucursal: <strong class="order-store-highlight">${escapeHtml(meta ? meta.name : (sale.store || "LTM"))}</strong> · 
                   Atendió: <strong>${escapeHtml(sale.assignee || "Mostrador")}</strong> · 
                   Pago: <strong>${escapeHtml(sale.paymentMethod)}</strong>
                 </p>
@@ -138,17 +170,23 @@
   }
 
   function downloadReceiptFile(sale) {
+    const storeName = sale.store || "LTM";
+    const meta = POS.getStoreMeta ? POS.getStoreMeta(storeName) : { name: storeName, address: "", city: "", phone: "", manager: "Encargado" };
+    const folioText = sale.folioCode || (POS.formatStoreFolio ? POS.formatStoreFolio(storeName, sale.folio) : formatFolio(sale.folio));
+
     const lines = [
       "========================================",
       "          LLANTERA HERNANDEZ",
       "   Venta de llantas y servicio automotriz",
       "========================================",
-      `Sucursal: ${sale.store || "LTM"}`,
-      `Folio:    ${formatFolio(sale.folio)}`,
-      `Fecha:    ${new Date(sale.createdAt).toLocaleString("es-MX")}`,
-      `Cliente:  ${sale.customer}`,
-      `Atendio:  ${sale.assignee || "Mostrador"}`,
-      `Pago:     ${sale.paymentMethod}`,
+      `Sucursal:  ${meta.name || storeName}`,
+      `Direccion: ${meta.address || ""}, ${meta.city || ""}`,
+      `Telefono:  ${meta.phone || ""}`,
+      `Folio:     #${folioText}`,
+      `Fecha:     ${new Date(sale.createdAt).toLocaleString("es-MX")}`,
+      `Cliente:   ${sale.customer}`,
+      `Atendio:   ${sale.assignee || "Mostrador"}`,
+      `Pago:      ${sale.paymentMethod}`,
       "----------------------------------------",
       ...sale.items.map((it) => `${it.qty}x ${it.name} (${it.size})\n    ${formatMoney(it.unitPrice)} c/u -> ${formatMoney(it.lineTotal)}`),
       "----------------------------------------",
@@ -156,6 +194,8 @@
       sale.discountAmount > 0 ? `Descuento (${sale.discountPct}%): -${formatMoney(sale.discountAmount)}` : null,
       `TOTAL: ${formatMoney(sale.total)}`,
       sale.paymentMethod === "Efectivo" ? `Recibido: ${formatMoney(sale.cashReceived)} | Cambio: ${formatMoney(sale.change)}` : null,
+      "----------------------------------------",
+      `Encargado: ${meta.manager || "Gerencia"}`,
       "========================================",
       "       ¡Gracias por su preferencia!",
     ].filter(Boolean);
@@ -163,16 +203,20 @@
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `Ticket_Llantera_Hernandez_${String(sale.folio).padStart(4, "0")}.txt`;
+    a.download = `Ticket_${storeName}_Folio_${folioText}.txt`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast(`Ticket ${formatFolio(sale.folio)} descargado.`);
+    showToast(`Ticket #${folioText} descargado.`);
   }
 
   function openReceiptModal(sale) {
     state.activeReceiptSale = sale;
+    const storeName = sale.store || "LTM";
+    const meta = POS.getStoreMeta ? POS.getStoreMeta(storeName) : { name: storeName, address: "", city: "", phone: "", manager: "Encargado" };
+    const folioText = sale.folioCode || (POS.formatStoreFolio ? POS.formatStoreFolio(storeName, sale.folio) : formatFolio(sale.folio));
+
     const rowsHtml = sale.items
       .map(
         (it) => `<tr><td><strong>${escapeHtml(it.name)}</strong><br /><small>${escapeHtml(it.size)} · ${it.qty} x ${formatMoney(it.unitPrice)}</small></td><td>${formatMoney(it.lineTotal)}</td></tr>`
@@ -183,13 +227,19 @@
       <div class="receipt-head">
         <h4>LLANTERA HERNÁNDEZ</h4>
         <p>Venta de llantas nuevas y servicio automotriz</p>
+        <div style="font-size:0.8rem;color:var(--ink-soft);margin-top:0.3rem;">
+          <strong>${escapeHtml(meta.name || storeName)}</strong><br />
+          ${escapeHtml(meta.address || "")}, ${escapeHtml(meta.city || "")}<br />
+          Tel: ${escapeHtml(meta.phone || "")}
+        </div>
       </div>
       <div class="receipt-info">
-        <div><span>Sucursal:</span><strong>${escapeHtml(sale.store || "LTM")}</strong></div>
-        <div><span>Folio:</span><strong>${formatFolio(sale.folio)}</strong></div>
+        <div><span>Folio:</span><strong>#${escapeHtml(folioText)}</strong></div>
+        <div><span>Sucursal:</span><strong>${escapeHtml(storeName)}</strong></div>
         <div><span>Fecha:</span><span>${escapeHtml(formatDate(sale.createdAt))}</span></div>
         <div><span>Cliente:</span><span>${escapeHtml(sale.customer)}</span></div>
         <div><span>Atendió:</span><span>${escapeHtml(sale.assignee || "Mostrador")}</span></div>
+        <div><span>Encargado:</span><span>${escapeHtml(meta.manager || "Gerencia")}</span></div>
         <div><span>Pago:</span><span>${escapeHtml(sale.paymentMethod)}</span></div>
       </div>
       <table class="receipt-items"><thead><tr><th>Descripción</th><th>Importe</th></tr></thead><tbody>${rowsHtml}</tbody></table>
@@ -211,6 +261,24 @@
 
   function bindOrdersAndHistoryEvents() {
     $("go-pos-order-btn").addEventListener("click", () => POS.switchView("pos"));
+
+    const toggleOrdersBtn = $("toggle-orders-store-btn");
+    if (toggleOrdersBtn) {
+      toggleOrdersBtn.addEventListener("click", () => {
+        state.storeFilterOnly = !state.storeFilterOnly;
+        POS.renderAll();
+        showToast(state.storeFilterOnly ? `Mostrando solo pedidos de ${state.selectedStore}` : "Mostrando pedidos de todas las sucursales");
+      });
+    }
+
+    const toggleHistoryBtn = $("toggle-history-store-btn");
+    if (toggleHistoryBtn) {
+      toggleHistoryBtn.addEventListener("click", () => {
+        state.storeFilterOnly = !state.storeFilterOnly;
+        POS.renderAll();
+        showToast(state.storeFilterOnly ? `Mostrando solo ventas de ${state.selectedStore}` : "Mostrando historial de todas las sucursales");
+      });
+    }
 
     $("order-status-tabs").addEventListener("click", (e) => {
       const card = e.target.closest("[data-status]");

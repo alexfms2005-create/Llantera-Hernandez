@@ -222,6 +222,9 @@
             </div>
           </div>
           <div class="panel-actions">
+            <button id="toggle-orders-store-btn" class="btn-secondary" type="button" title="Alternar entre ver pedidos solo de la sucursal activa o de todas">
+              <span id="toggle-orders-store-text">📍 Solo sucursal activa</span>
+            </button>
             <button id="go-pos-order-btn" class="btn-primary" type="button">
               <img class="btn-icon" src="Imagenes/Iniciar%20pedido.png" alt="" />
               Nuevo Pedido en POS
@@ -388,6 +391,9 @@
             </div>
           </div>
           <div class="panel-actions">
+            <button id="toggle-team-store-btn" class="btn-secondary" type="button" title="Alternar entre ver personal de la sucursal activa o de todas">
+              <span id="toggle-team-store-text">📍 Solo sucursal activa</span>
+            </button>
             <button id="open-member-modal-btn" class="btn-primary btn-with-icon" type="button">
               <img class="btn-icon" src="Imagenes/Editar%20datos%20de%20u.png" alt="" />
               + Agregar Integrante
@@ -413,6 +419,9 @@
             </div>
           </div>
           <div class="panel-actions">
+            <button id="toggle-history-store-btn" class="btn-secondary" type="button" title="Alternar entre ver ventas de la sucursal activa o de todas">
+              <span id="toggle-history-store-text">📍 Solo sucursal activa</span>
+            </button>
             <button id="clear-history-btn" class="btn-ghost" type="button">Limpiar historial</button>
           </div>
         </div>
@@ -550,6 +559,10 @@
               <option value="Encargado de Turno">Encargado de Turno</option>
               <option value="Almacén y Cargamento">Almacén y Cargamento</option>
             </select>
+          </div>
+          <div class="form-field">
+            <label for="member-store">Sucursal asignada *</label>
+            <select id="member-store" required></select>
           </div>
           <div class="form-field">
             <label for="member-phone">Teléfono *</label>

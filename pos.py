@@ -5,7 +5,7 @@ Llantera Hernández - Punto de Venta
 
 import time
 from datetime import datetime
-from data import STORES, create_default_stock_by_store
+from data import STORES, STORE_METADATA, create_default_stock_by_store, create_default_folios_by_store
 from database import load_db, save_db
 from inventory import get_tire_price, get_tire_stock
 
@@ -96,12 +96,27 @@ def process_sale_transaction(payload: dict) -> tuple[dict | None, str | None]:
         cash_received = total
         change = 0.0
 
-    folio = db.get("nextFolio", 1001)
-    db["nextFolio"] = folio + 1
+    if "nextFoliosByStore" not in db or not isinstance(db["nextFoliosByStore"], dict):
+        db["nextFoliosByStore"] = create_default_folios_by_store()
+    
+    folio_num = db["nextFoliosByStore"].get(store, 1001)
+    db["nextFoliosByStore"][store] = folio_num + 1
+    db["nextFolio"] = db.get("nextFolio", 1001) + 1
+
+    store_meta = STORE_METADATA.get(store, {
+        "name": f"Sucursal {store}",
+        "code": store,
+        "address": "",
+        "city": "",
+        "phone": "",
+        "manager": "Encargado de Turno",
+    })
+    folio_code = f"{store_meta.get('code', store)}-{folio_num}"
 
     record = {
         "id": f"{'ord' if is_order else 'sale'}-{int(time.time() * 1000)}",
-        "folio": folio,
+        "folio": folio_num,
+        "folioCode": folio_code,
         "createdAt": datetime.now().isoformat(),
         "customer": customer,
         "store": store,
@@ -129,13 +144,27 @@ def process_sale_transaction(payload: dict) -> tuple[dict | None, str | None]:
 
 def generate_ticket_text(sale: dict) -> str:
     """Genera el contenido en texto plano para el ticket descargable o de impresora térmica."""
+    store_name = sale.get("store", "LTM")
+    meta = STORE_METADATA.get(store_name, {
+        "name": f"Llantera Hernández {store_name}",
+        "code": store_name,
+        "address": "Av. Central #100, Col. Centro",
+        "city": "Tecámac, Edo. Méx.",
+        "phone": "55 4120 8890",
+        "manager": "Encargado de Turno",
+    })
+
+    folio_display = sale.get("folioCode") or f"{meta.get('code', store_name)}-{sale.get('folio', 0)}"
+
     lines = [
         "========================================",
         "          LLANTERA HERNANDEZ",
         "   Venta de llantas y servicio automotriz",
         "========================================",
-        f"Sucursal: {sale.get('store', 'LTM')}",
-        f"Folio:    #{sale.get('folio', 0):04d}",
+        f"Sucursal: {meta.get('name', store_name)}",
+        f"Direccion: {meta.get('address', '')}, {meta.get('city', '')}",
+        f"Telefono: {meta.get('phone', '')}",
+        f"Folio:    {folio_display}",
         f"Fecha:    {sale.get('createdAt', '')}",
         f"Cliente:  {sale.get('customer', 'Público en general')}",
         f"Atendió:  {sale.get('assignee', 'Mostrador')}",
@@ -159,6 +188,8 @@ def generate_ticket_text(sale: dict) -> str:
         lines.append(f"Recibido: ${sale.get('cashReceived', 0.0):.2f} | Cambio: ${sale.get('change', 0.0):.2f}")
 
     lines.extend([
+        "----------------------------------------",
+        f"Gerencia / Encargado: {meta.get('manager', 'Encargado')}",
         "========================================",
         "       ¡Gracias por su preferencia!",
         "========================================",

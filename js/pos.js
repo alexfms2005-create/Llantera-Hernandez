@@ -23,15 +23,15 @@
 
   function renderTopbarStats() {
     const todayStr = new Date().toDateString();
+    const currentStore = state.selectedStore || STORES[0];
     const todayTotal = state.sales
-      .filter((s) => new Date(s.createdAt).toDateString() === todayStr)
+      .filter((s) => (s.store || "LTM") === currentStore && new Date(s.createdAt).toDateString() === todayStr)
       .reduce((acc, s) => acc + s.total, 0);
 
     $("stat-sales-today").textContent = formatMoney(todayTotal);
-    const currentStore = state.selectedStore || STORES[0];
     const totalUnits = state.inventory.reduce((acc, t) => acc + (getTireStock(t, currentStore) || 0), 0);
     $("stat-total-units").textContent = `${totalUnits} ${totalUnits === 1 ? "unidad" : "unidades"}`;
-    $("nav-orders-badge").textContent = String(state.orders.filter((o) => o.status !== "Entregado").length);
+    $("nav-orders-badge").textContent = String(state.orders.filter((o) => (o.store || "LTM") === currentStore && o.status !== "Entregado").length);
   }
 
   function renderStoreSelectors() {
@@ -97,12 +97,15 @@
   function renderAssigneeSelect() {
     const select = $("order-assignee");
     if (!select) return;
-    const active = state.team.filter((m) => m.active);
+    const currentStore = state.selectedStore || STORES[0];
+    const active = state.team.filter(
+      (m) => m.active && (!m.store || m.store === currentStore || m.store === "Todas")
+    );
     const prev = select.value;
 
     select.innerHTML = active.length
       ? active.map((m) => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.role)})</option>`).join("")
-      : `<option value="Mostrador">Mostrador</option>`;
+      : `<option value="Mostrador">Mostrador (${escapeHtml(currentStore)})</option>`;
 
     if (prev && [...select.options].some((o) => o.value === prev)) select.value = prev;
   }
@@ -193,7 +196,9 @@
   }
 
   function renderCart() {
-    $("next-folio").textContent = `Folio ${formatFolio(state.nextFolio)}`;
+    const currentStore = state.selectedStore || STORES[0];
+    const folioStr = POS.formatStoreFolio ? POS.formatStoreFolio(currentStore) : formatFolio(state.nextFolio);
+    $("next-folio").textContent = `Folio ${folioStr}`;
     state.cart = state.cart.filter((item) => Boolean(getTireById(item.tireId)));
 
     const cartEl = $("cart-items");
@@ -345,8 +350,18 @@
       };
     });
 
+    const storeFolioNum = POS.getStoreFolio ? POS.getStoreFolio(currentStore) : (state.nextFolio || 1001);
+    const storeMeta = POS.getStoreMeta ? POS.getStoreMeta(currentStore) : { code: currentStore };
+    const folioCode = `${storeMeta.code}-${storeFolioNum}`;
+
+    if (state.nextFoliosByStore && typeof state.nextFoliosByStore === "object") {
+      state.nextFoliosByStore[currentStore] = storeFolioNum + 1;
+    }
+    state.nextFolio = (state.nextFolio || 1001) + 1;
+
     const payload = {
-      folio: state.nextFolio++,
+      folio: storeFolioNum,
+      folioCode: folioCode,
       createdAt: new Date().toISOString(),
       customer: $("customer-name").value.trim() || "Público en general",
       store: currentStore,

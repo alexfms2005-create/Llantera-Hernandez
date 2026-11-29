@@ -23,6 +23,7 @@ def add_member(data: dict) -> tuple[dict | None, str | None]:
     """Registra a un nuevo integrante del equipo."""
     name = data.get("name", "").strip()
     role = data.get("role", "Caja y Ventas")
+    store = data.get("store", "LTM").strip()
     phone = data.get("phone", "").strip()
     shift = data.get("shift", "Completo")
     active = bool(data.get("active", True))
@@ -34,6 +35,7 @@ def add_member(data: dict) -> tuple[dict | None, str | None]:
         "id": f"emp-{int(time.time() * 1000)}",
         "name": name,
         "role": role,
+        "store": store,
         "phone": phone,
         "shift": shift,
         "active": active,
@@ -60,6 +62,8 @@ def update_member(member_id: str, data: dict) -> tuple[dict | None, str | None]:
 
     member["name"] = name
     member["role"] = data.get("role", member["role"])
+    if "store" in data:
+        member["store"] = data.get("store", member.get("store", "LTM"))
     member["phone"] = phone
     member["shift"] = data.get("shift", member["shift"])
     member["active"] = bool(data.get("active", member["active"]))

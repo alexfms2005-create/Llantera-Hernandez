@@ -42,6 +42,102 @@
     };
   });
 
+  const createDefaultFoliosByStore = (POS.createDefaultFoliosByStore = () => {
+    const res = {};
+    STORES.forEach((s) => {
+      res[s] = 1001;
+    });
+    return res;
+  });
+
+  const STORE_METADATA = (POS.STORE_METADATA = {
+    "LTM": {
+      name: "LTM - Matriz Central",
+      code: "LTM",
+      address: "Av. Central #100, Col. Centro",
+      city: "Tecámac, Edo. Méx.",
+      phone: "55 4120 8890",
+      manager: "Roberto Hernández",
+      badgeShort: "MATRIZ",
+    },
+    "123": {
+      name: "123 - Sucursal Exprés",
+      code: "123",
+      address: "Carretera México-Pachuca Km 123.5",
+      city: "Tecámac, Edo. Méx.",
+      phone: "55 7831 2045",
+      manager: "Carlos Méndez",
+      badgeShort: "EXPRÉS",
+    },
+    "Ozumbilla": {
+      name: "Ozumbilla - Sucursal Centro",
+      code: "OZU",
+      address: "Blvd. Ozumbilla #45",
+      city: "Tecámac, Edo. Méx.",
+      phone: "55 6390 1124",
+      manager: "Sofía Morales",
+      badgeShort: "CENTRO",
+    },
+    "Tizayuca": {
+      name: "Tizayuca - Corredor Norte",
+      code: "TIZ",
+      address: "Av. Juárez Sur #210",
+      city: "Tizayuca, Hgo.",
+      phone: "779 100 2345",
+      manager: "Miguel Ángel Torres",
+      badgeShort: "NORTE",
+    },
+    "Tepojaco": {
+      name: "Tepojaco - Distrito Sur",
+      code: "TEP",
+      address: "Plaza Principal Tepojaco #12",
+      city: "Tizayuca, Hgo.",
+      phone: "779 102 3344",
+      manager: "Alejandro Ruiz",
+      badgeShort: "SUR",
+    },
+    "Zumpango": {
+      name: "Zumpango - Zona Poniente",
+      code: "ZUM",
+      address: "Carretera a Zumpango #88",
+      city: "Zumpango, Edo. Méx.",
+      phone: "591 915 6789",
+      manager: "Jorge Morales",
+      badgeShort: "PONIENTE",
+    },
+    "Full Tires": {
+      name: "Full Tires - Alta Gama / Sport",
+      code: "FUL",
+      address: "Blvd. San Jerónimo #300",
+      city: "Ojo de Agua, Edo. Méx.",
+      phone: "55 8890 1234",
+      manager: "Ricardo Varela",
+      badgeShort: "SPORT",
+    },
+    "Palomas": {
+      name: "Palomas - Eje Oriente",
+      code: "PAL",
+      address: "Av. Las Palomas #50",
+      city: "Ecatepec, Edo. Méx.",
+      phone: "55 3344 5566",
+      manager: "Daniela Cruz",
+      badgeShort: "ORIENTE",
+    },
+    "Herradura": {
+      name: "Herradura - Parque Industrial",
+      code: "HER",
+      address: "Parque Industrial La Herradura, Nave 4",
+      city: "Tizayuca, Hgo.",
+      phone: "779 104 5566",
+      manager: "Ernesto Gómez",
+      badgeShort: "INDUSTRIAL",
+    },
+  });
+
+  POS.getStoreMeta = (storeName) => {
+    return STORE_METADATA[storeName] || STORE_METADATA["LTM"];
+  };
+
   const STORE_THEMES = (POS.STORE_THEMES = {
     "LTM": {
       slug: "ltm",
@@ -137,6 +233,7 @@
     SHIPMENTS: "llantera_hernandez_shipments_v1",
     TEAM: "llantera_hernandez_team_v1",
     FOLIO: "llantera_hernandez_folio_v1",
+    FOLIOS_BY_STORE: "llantera_hernandez_folios_by_store_v1",
     STORE: "llantera_hernandez_selected_store_v1",
   };
 
@@ -162,7 +259,9 @@
     shipments: loadStorage(STORAGE_KEYS.SHIPMENTS, []),
     team: loadStorage(STORAGE_KEYS.TEAM, []),
     nextFolio: loadStorage(STORAGE_KEYS.FOLIO, 1001),
+    nextFoliosByStore: loadStorage(STORAGE_KEYS.FOLIOS_BY_STORE, createDefaultFoliosByStore()),
     selectedStore: initialStore,
+    storeFilterOnly: true, // Por defecto aislar cada sucursal en pedidos, historial y equipo
     cart: [],
     searchQuery: "",
     selectedCategory: "Todas",
@@ -175,6 +274,21 @@
     detailPhotoIndex: 0,
   };
 
+  POS.getStoreFolio = (storeName) => {
+    const store = storeName || POS.state.selectedStore || STORES[0];
+    if (!POS.state.nextFoliosByStore || typeof POS.state.nextFoliosByStore !== "object") {
+      POS.state.nextFoliosByStore = createDefaultFoliosByStore();
+    }
+    return Number(POS.state.nextFoliosByStore[store]) || 1001;
+  };
+
+  POS.formatStoreFolio = (storeName, folioNum) => {
+    const meta = POS.getStoreMeta(storeName);
+    const code = meta ? meta.code : (storeName || "LTM");
+    const num = folioNum != null ? folioNum : POS.getStoreFolio(storeName);
+    return `${code}-${num}`;
+  };
+
   POS.saveState = () => {
     const { state } = POS;
     localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(state.inventory));
@@ -183,6 +297,7 @@
     localStorage.setItem(STORAGE_KEYS.SHIPMENTS, JSON.stringify(state.shipments));
     localStorage.setItem(STORAGE_KEYS.TEAM, JSON.stringify(state.team));
     localStorage.setItem(STORAGE_KEYS.FOLIO, JSON.stringify(state.nextFolio));
+    localStorage.setItem(STORAGE_KEYS.FOLIOS_BY_STORE, JSON.stringify(state.nextFoliosByStore));
     localStorage.setItem(STORAGE_KEYS.STORE, JSON.stringify(state.selectedStore));
   };
 

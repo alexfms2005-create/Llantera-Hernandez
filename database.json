@@ -12,6 +12,17 @@
   ],
   "selectedStore": "LTM",
   "nextFolio": 1002,
+  "nextFoliosByStore": {
+    "LTM": 1001,
+    "123": 1001,
+    "Ozumbilla": 1001,
+    "Tizayuca": 1002,
+    "Tepojaco": 1001,
+    "Zumpango": 1001,
+    "Full Tires": 1001,
+    "Palomas": 1001,
+    "Herradura": 1001
+  },
   "inventory": [
     {
       "id": "tire-1",
@@ -288,27 +299,165 @@
   ],
   "team": [
     {
-      "id": "emp-1",
+      "id": "emp-ltm-1",
       "name": "Roberto Hernández",
       "role": "Encargado de Turno",
+      "store": "LTM",
       "phone": "55 4120 8890",
       "shift": "Completo",
       "active": true
     },
     {
-      "id": "emp-2",
-      "name": "Miguel Ángel Torres",
-      "role": "Técnico Llantero",
-      "phone": "55 7831 2045",
+      "id": "emp-ltm-2",
+      "name": "Patricia Ríos",
+      "role": "Caja y Ventas",
+      "store": "LTM",
+      "phone": "55 4120 8891",
       "shift": "Matutino",
       "active": true
     },
     {
-      "id": "emp-3",
+      "id": "emp-123-1",
+      "name": "Carlos Méndez",
+      "role": "Encargado de Turno",
+      "store": "123",
+      "phone": "55 7831 2045",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-123-2",
+      "name": "Juan Pablo Salinas",
+      "role": "Técnico Llantero",
+      "store": "123",
+      "phone": "55 7831 2046",
+      "shift": "Vespertino",
+      "active": true
+    },
+    {
+      "id": "emp-ozu-1",
       "name": "Sofía Morales",
       "role": "Caja y Ventas",
+      "store": "Ozumbilla",
       "phone": "55 6390 1124",
+      "shift": "Matutino",
+      "active": true
+    },
+    {
+      "id": "emp-ozu-2",
+      "name": "Eduardo Neri",
+      "role": "Técnico Llantero",
+      "store": "Ozumbilla",
+      "phone": "55 6390 1125",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-tiz-1",
+      "name": "Miguel Ángel Torres",
+      "role": "Encargado de Turno",
+      "store": "Tizayuca",
+      "phone": "779 100 2345",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-tiz-2",
+      "name": "Arturo Vega",
+      "role": "Técnico Llantero",
+      "store": "Tizayuca",
+      "phone": "779 100 2346",
+      "shift": "Matutino",
+      "active": true
+    },
+    {
+      "id": "emp-tep-1",
+      "name": "Alejandro Ruiz",
+      "role": "Encargado de Turno",
+      "store": "Tepojaco",
+      "phone": "779 102 3344",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-tep-2",
+      "name": "Gabriel Domínguez",
+      "role": "Técnico Llantero",
+      "store": "Tepojaco",
+      "phone": "779 102 3345",
       "shift": "Vespertino",
+      "active": true
+    },
+    {
+      "id": "emp-zum-1",
+      "name": "Jorge Morales",
+      "role": "Encargado de Turno",
+      "store": "Zumpango",
+      "phone": "591 915 6789",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-zum-2",
+      "name": "Esteban Ramos",
+      "role": "Técnico Llantero",
+      "store": "Zumpango",
+      "phone": "591 915 6790",
+      "shift": "Matutino",
+      "active": true
+    },
+    {
+      "id": "emp-ful-1",
+      "name": "Ricardo Varela",
+      "role": "Encargado Sport",
+      "store": "Full Tires",
+      "phone": "55 8890 1234",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-ful-2",
+      "name": "Brenda Ortiz",
+      "role": "Caja y Asesoría",
+      "store": "Full Tires",
+      "phone": "55 8890 1235",
+      "shift": "Matutino",
+      "active": true
+    },
+    {
+      "id": "emp-pal-1",
+      "name": "Daniela Cruz",
+      "role": "Encargada de Turno",
+      "store": "Palomas",
+      "phone": "55 3344 5566",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-pal-2",
+      "name": "Marco Antonio Solís",
+      "role": "Técnico Llantero",
+      "store": "Palomas",
+      "phone": "55 3344 5567",
+      "shift": "Vespertino",
+      "active": true
+    },
+    {
+      "id": "emp-her-1",
+      "name": "Ernesto Gómez",
+      "role": "Encargado Industrial",
+      "store": "Herradura",
+      "phone": "779 104 5566",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-her-2",
+      "name": "Fernando Castro",
+      "role": "Técnico Pesado",
+      "store": "Herradura",
+      "phone": "779 104 5567",
+      "shift": "Matutino",
       "active": true
     }
   ],

@@ -18,6 +18,95 @@ STORES = [
     "Herradura",
 ]
 
+# Metadatos oficiales independientes por cada sucursal
+STORE_METADATA = {
+    "LTM": {
+        "name": "LTM - Matriz Central",
+        "code": "LTM",
+        "address": "Av. Central #100, Col. Centro",
+        "city": "Tecámac, Edo. Méx.",
+        "phone": "55 4120 8890",
+        "manager": "Roberto Hernández",
+        "badgeShort": "MATRIZ",
+    },
+    "123": {
+        "name": "123 - Sucursal Exprés",
+        "code": "123",
+        "address": "Carretera México-Pachuca Km 123.5",
+        "city": "Tecámac, Edo. Méx.",
+        "phone": "55 7831 2045",
+        "manager": "Carlos Méndez",
+        "badgeShort": "EXPRÉS",
+    },
+    "Ozumbilla": {
+        "name": "Ozumbilla - Sucursal Centro",
+        "code": "OZU",
+        "address": "Blvd. Ozumbilla #45",
+        "city": "Tecámac, Edo. Méx.",
+        "phone": "55 6390 1124",
+        "manager": "Sofía Morales",
+        "badgeShort": "CENTRO",
+    },
+    "Tizayuca": {
+        "name": "Tizayuca - Corredor Norte",
+        "code": "TIZ",
+        "address": "Av. Juárez Sur #210",
+        "city": "Tizayuca, Hgo.",
+        "phone": "779 100 2345",
+        "manager": "Miguel Ángel Torres",
+        "badgeShort": "NORTE",
+    },
+    "Tepojaco": {
+        "name": "Tepojaco - Distrito Sur",
+        "code": "TEP",
+        "address": "Plaza Principal Tepojaco #12",
+        "city": "Tizayuca, Hgo.",
+        "phone": "779 102 3344",
+        "manager": "Alejandro Ruiz",
+        "badgeShort": "SUR",
+    },
+    "Zumpango": {
+        "name": "Zumpango - Zona Poniente",
+        "code": "ZUM",
+        "address": "Carretera a Zumpango #88",
+        "city": "Zumpango, Edo. Méx.",
+        "phone": "591 915 6789",
+        "manager": "Jorge Morales",
+        "badgeShort": "PONIENTE",
+    },
+    "Full Tires": {
+        "name": "Full Tires - Alta Gama / Sport",
+        "code": "FUL",
+        "address": "Blvd. San Jerónimo #300",
+        "city": "Ojo de Agua, Edo. Méx.",
+        "phone": "55 8890 1234",
+        "manager": "Ricardo Varela",
+        "badgeShort": "SPORT",
+    },
+    "Palomas": {
+        "name": "Palomas - Eje Oriente",
+        "code": "PAL",
+        "address": "Av. Las Palomas #50",
+        "city": "Ecatepec, Edo. Méx.",
+        "phone": "55 3344 5566",
+        "manager": "Daniela Cruz",
+        "badgeShort": "ORIENTE",
+    },
+    "Herradura": {
+        "name": "Herradura - Parque Industrial",
+        "code": "HER",
+        "address": "Parque Industrial La Herradura, Nave 4",
+        "city": "Tizayuca, Hgo.",
+        "phone": "779 104 5566",
+        "manager": "Ernesto Gómez",
+        "badgeShort": "INDUSTRIAL",
+    },
+}
+
+def create_default_folios_by_store() -> dict:
+    """Genera folios consecutivos independientes para cada una de las 9 sucursales."""
+    return {s: 1001 for s in STORES}
+
 ORDER_STATUS_META = {
     "Pendiente": {
         "label": "Pendiente",
@@ -196,11 +285,26 @@ def get_default_tires() -> list:
 
 
 def get_default_team() -> list:
-    """Equipo de trabajo inicial."""
+    """Equipo de trabajo inicial con asignación por sucursal."""
     return [
-        {"id": "emp-1", "name": "Roberto Hernández", "role": "Encargado de Turno", "phone": "55 4120 8890", "shift": "Completo", "active": True},
-        {"id": "emp-2", "name": "Miguel Ángel Torres", "role": "Técnico Llantero", "phone": "55 7831 2045", "shift": "Matutino", "active": True},
-        {"id": "emp-3", "name": "Sofía Morales", "role": "Caja y Ventas", "phone": "55 6390 1124", "shift": "Vespertino", "active": True},
+        {"id": "emp-ltm-1", "name": "Roberto Hernández", "role": "Encargado de Turno", "store": "LTM", "phone": "55 4120 8890", "shift": "Completo", "active": True},
+        {"id": "emp-ltm-2", "name": "Patricia Ríos", "role": "Caja y Ventas", "store": "LTM", "phone": "55 4120 8891", "shift": "Matutino", "active": True},
+        {"id": "emp-123-1", "name": "Carlos Méndez", "role": "Encargado de Turno", "store": "123", "phone": "55 7831 2045", "shift": "Completo", "active": True},
+        {"id": "emp-123-2", "name": "Juan Pablo Salinas", "role": "Técnico Llantero", "store": "123", "phone": "55 7831 2046", "shift": "Vespertino", "active": True},
+        {"id": "emp-ozu-1", "name": "Sofía Morales", "role": "Caja y Ventas", "store": "Ozumbilla", "phone": "55 6390 1124", "shift": "Matutino", "active": True},
+        {"id": "emp-ozu-2", "name": "Eduardo Neri", "role": "Técnico Llantero", "store": "Ozumbilla", "phone": "55 6390 1125", "shift": "Completo", "active": True},
+        {"id": "emp-tiz-1", "name": "Miguel Ángel Torres", "role": "Encargado de Turno", "store": "Tizayuca", "phone": "779 100 2345", "shift": "Completo", "active": True},
+        {"id": "emp-tiz-2", "name": "Arturo Vega", "role": "Técnico Llantero", "store": "Tizayuca", "phone": "779 100 2346", "shift": "Matutino", "active": True},
+        {"id": "emp-tep-1", "name": "Alejandro Ruiz", "role": "Encargado de Turno", "store": "Tepojaco", "phone": "779 102 3344", "shift": "Completo", "active": True},
+        {"id": "emp-tep-2", "name": "Gabriel Domínguez", "role": "Técnico Llantero", "store": "Tepojaco", "phone": "779 102 3345", "shift": "Vespertino", "active": True},
+        {"id": "emp-zum-1", "name": "Jorge Morales", "role": "Encargado de Turno", "store": "Zumpango", "phone": "591 915 6789", "shift": "Completo", "active": True},
+        {"id": "emp-zum-2", "name": "Esteban Ramos", "role": "Técnico Llantero", "store": "Zumpango", "phone": "591 915 6790", "shift": "Matutino", "active": True},
+        {"id": "emp-ful-1", "name": "Ricardo Varela", "role": "Encargado Sport", "store": "Full Tires", "phone": "55 8890 1234", "shift": "Completo", "active": True},
+        {"id": "emp-ful-2", "name": "Brenda Ortiz", "role": "Caja y Asesoría", "store": "Full Tires", "phone": "55 8890 1235", "shift": "Matutino", "active": True},
+        {"id": "emp-pal-1", "name": "Daniela Cruz", "role": "Encargada de Turno", "store": "Palomas", "phone": "55 3344 5566", "shift": "Completo", "active": True},
+        {"id": "emp-pal-2", "name": "Marco Antonio Solís", "role": "Técnico Llantero", "store": "Palomas", "phone": "55 3344 5567", "shift": "Vespertino", "active": True},
+        {"id": "emp-her-1", "name": "Ernesto Gómez", "role": "Encargado Industrial", "store": "Herradura", "phone": "779 104 5566", "shift": "Completo", "active": True},
+        {"id": "emp-her-2", "name": "Fernando Castro", "role": "Técnico Pesado", "store": "Herradura", "phone": "779 104 5567", "shift": "Matutino", "active": True},
     ]
 
 

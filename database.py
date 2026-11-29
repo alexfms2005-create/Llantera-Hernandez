@@ -12,6 +12,7 @@ from data import (
     get_default_team,
     get_default_orders,
     get_default_shipments,
+    create_default_folios_by_store,
 )
 
 DB_FILE = os.path.join(os.path.dirname(__file__), "database.json")
@@ -24,6 +25,7 @@ def get_default_database() -> dict:
         "stores": STORES,
         "selectedStore": "LTM",
         "nextFolio": 1001,
+        "nextFoliosByStore": create_default_folios_by_store(),
         "inventory": get_default_tires(),
         "team": get_default_team(),
         "orders": get_default_orders(),
@@ -59,6 +61,12 @@ def load_db() -> dict:
                     data["shipments"] = []
                 if "nextFolio" not in data:
                     data["nextFolio"] = 1001
+                if "nextFoliosByStore" not in data or not isinstance(data["nextFoliosByStore"], dict):
+                    data["nextFoliosByStore"] = create_default_folios_by_store()
+                else:
+                    for s in STORES:
+                        if s not in data["nextFoliosByStore"]:
+                            data["nextFoliosByStore"][s] = 1001
                 return data
         except Exception:
             db = get_default_database()

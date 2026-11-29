@@ -122,32 +122,56 @@
 
   function renderTeam() {
     const grid = $("team-grid");
-    if (state.team.length === 0) {
-      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><img src="Imagenes/Equipo%20de%20trabajo.png" alt="Equipo vacío" /><span>Agrega integrantes del equipo.</span></div>`;
+    const currentStore = state.selectedStore || "LTM";
+    const filterByStore = state.storeFilterOnly !== false;
+    const toggleTeamText = $("toggle-team-store-text");
+    if (toggleTeamText) {
+      toggleTeamText.textContent = filterByStore ? `📍 Solo ${currentStore}` : "🌐 Todas las sucursales";
+    }
+
+    const baseTeam = filterByStore
+      ? state.team.filter((m) => !m.store || m.store === currentStore || m.store === "Todas")
+      : state.team;
+
+    if (baseTeam.length === 0) {
+      const scopeMsg = filterByStore
+        ? `No hay integrantes asignados a la sucursal ${escapeHtml(currentStore)}.`
+        : "Agrega integrantes del equipo.";
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><img src="Imagenes/Equipo%20de%20trabajo.png" alt="Equipo vacío" /><span>${scopeMsg}</span></div>`;
       return;
     }
 
-    grid.innerHTML = state.team
+    grid.innerHTML = baseTeam
       .map(
-        (m) => `
-        <article class="team-card">
-          <div>
-            <div class="team-card-head">
-              <div><h3>${escapeHtml(m.name)}</h3><span class="team-role">${escapeHtml(m.role)}</span></div>
-              <span class="stock-badge ${m.active ? "stock-ok" : "stock-zero"}">${m.active ? "Activo" : "Inactivo"}</span>
+        (m) => {
+          const mStore = m.store || "LTM";
+          const sTheme = POS.getStoreTheme ? POS.getStoreTheme(mStore) : { slug: "ltm", tag: "Sucursal" };
+          return `
+          <article class="team-card">
+            <div>
+              <div class="team-card-head">
+                <div>
+                  <h3>${escapeHtml(m.name)}</h3>
+                  <span class="team-role">${escapeHtml(m.role)}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.3rem;">
+                  <span class="stock-badge ${m.active ? "stock-ok" : "stock-zero"}">${m.active ? "Activo" : "Inactivo"}</span>
+                  <span class="tire-store-tag" data-store-theme="${sTheme.slug}">Tienda: <strong>${escapeHtml(mStore)}</strong></span>
+                </div>
+              </div>
+              <div class="team-meta" style="margin-top:0.7rem;">
+                <span>Tel: <strong>${escapeHtml(m.phone)}</strong></span>
+                <span>Turno: <strong>${escapeHtml(m.shift)}</strong></span>
+              </div>
             </div>
-            <div class="team-meta" style="margin-top:0.7rem;">
-              <span>Tel: <strong>${escapeHtml(m.phone)}</strong></span>
-              <span>Turno: <strong>${escapeHtml(m.shift)}</strong></span>
+            <div class="team-actions">
+              <button class="btn-secondary btn-sm btn-with-icon" type="button" data-edit-member="${escapeHtml(m.id)}">
+                <img class="btn-icon" src="Imagenes/Editar%20datos%20de%20u.png" alt="" />Editar datos
+              </button>
+              <button class="btn-danger-sm" type="button" data-delete-member="${escapeHtml(m.id)}">Eliminar</button>
             </div>
-          </div>
-          <div class="team-actions">
-            <button class="btn-secondary btn-sm btn-with-icon" type="button" data-edit-member="${escapeHtml(m.id)}">
-              <img class="btn-icon" src="Imagenes/Editar%20datos%20de%20u.png" alt="" />Editar datos
-            </button>
-            <button class="btn-danger-sm" type="button" data-delete-member="${escapeHtml(m.id)}">Eliminar</button>
-          </div>
-        </article>`
+          </article>`;
+        }
       )
       .join("");
   }
@@ -312,6 +336,14 @@
   }
 
   function openMemberModal(memberId = null) {
+    const storeSelect = $("member-store");
+    if (storeSelect) {
+      storeSelect.innerHTML = [
+        ...STORES.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`),
+        `<option value="Todas">Todas (General)</option>`,
+      ].join("");
+    }
+
     if (memberId) {
       const m = getMemberById(memberId);
       if (!m) return;
@@ -319,6 +351,7 @@
       $("member-id").value = m.id;
       $("member-name").value = m.name;
       $("member-role").value = m.role;
+      if (storeSelect) storeSelect.value = m.store || state.selectedStore;
       $("member-phone").value = m.phone;
       $("member-shift").value = m.shift;
       $("member-active").checked = Boolean(m.active);
@@ -326,6 +359,7 @@
       $("member-modal-title").textContent = "Agregar Integrante al Equipo";
       $("member-form").reset();
       $("member-id").value = "";
+      if (storeSelect) storeSelect.value = state.selectedStore;
       $("member-active").checked = true;
     }
     $("member-modal").hidden = false;
@@ -339,9 +373,11 @@
   async function handleMemberSubmit(e) {
     e.preventDefault();
     const id = $("member-id").value.trim();
+    const storeVal = $("member-store") ? $("member-store").value : (state.selectedStore || "LTM");
     const data = {
       name: $("member-name").value.trim(),
       role: $("member-role").value,
+      store: storeVal,
       phone: $("member-phone").value.trim(),
       shift: $("member-shift").value,
       active: $("member-active").checked,
@@ -469,6 +505,16 @@
 
     const addMemberBtn = $("open-member-modal-btn") || $("add-member-btn");
     if (addMemberBtn) addMemberBtn.addEventListener("click", () => openMemberModal());
+
+    const toggleTeamBtn = $("toggle-team-store-btn");
+    if (toggleTeamBtn) {
+      toggleTeamBtn.addEventListener("click", () => {
+        state.storeFilterOnly = !state.storeFilterOnly;
+        POS.renderAll();
+        showToast(state.storeFilterOnly ? `Mostrando solo colaboradores de ${state.selectedStore}` : "Mostrando colaboradores de todas las sucursales");
+      });
+    }
+
     $("cancel-member-modal").addEventListener("click", closeMemberModal);
     $("close-member-modal").addEventListener("click", closeMemberModal);
     $("member-form").addEventListener("submit", handleMemberSubmit);

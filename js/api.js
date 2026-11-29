@@ -36,6 +36,7 @@
       if (Array.isArray(data.team)) state.team = data.team;
       if (data.selectedStore) state.selectedStore = data.selectedStore;
       if (data.nextFolio) state.nextFolio = data.nextFolio;
+      if (data.nextFoliosByStore && typeof data.nextFoliosByStore === "object") state.nextFoliosByStore = data.nextFoliosByStore;
 
       POS.saveState();
       return true;
