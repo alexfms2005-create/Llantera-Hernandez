@@ -10,8 +10,8 @@
     "Palomas",
     "Herradura"
   ],
-  "selectedStore": "123",
-  "nextFolio": 1001,
+  "selectedStore": "Tizayuca",
+  "nextFolio": 1002,
   "inventory": [
     {
       "id": "tire-1",
@@ -21,8 +21,8 @@
       "category": "Auto",
       "price": 2650.0,
       "pricesByStore": {
-        "LTM": 2650.0,
         "123": 2600,
+        "LTM": 2650,
         "Ozumbilla": 2720,
         "Tizayuca": 2620,
         "Tepojaco": 2690,
@@ -182,8 +182,8 @@
       "category": "Carga",
       "price": 2390.0,
       "pricesByStore": {
-        "LTM": 2390.0,
         "123": 2340,
+        "LTM": 2390,
         "Ozumbilla": 2450,
         "Tizayuca": 2370,
         "Tepojaco": 2430,
@@ -192,7 +192,7 @@
         "Palomas": 2460,
         "Herradura": 2440
       },
-      "stock": 0,
+      "stock": 2,
       "description": "Llanta reforzada de 8 capas (104/102R) para camionetas de reparto, vans y carga ligera.",
       "specs": "104/102R · 8 Capas (Carga)",
       "photo": ""
@@ -307,7 +307,34 @@
       "change": 0
     }
   ],
-  "sales": [],
+  "sales": [
+    {
+      "id": "sale-1795911684960",
+      "folio": 1001,
+      "createdAt": "2026-11-28T18:21:24.960487",
+      "customer": "Público en general",
+      "store": "Tizayuca",
+      "assignee": "Roberto Hernández",
+      "paymentMethod": "Efectivo",
+      "items": [
+        {
+          "tireId": "tire-1",
+          "name": "Michelin Primacy 4+",
+          "size": "205/55 R16",
+          "unitPrice": 2620.0,
+          "qty": 4,
+          "lineTotal": 10480.0
+        }
+      ],
+      "totalUnits": 4,
+      "subtotal": 10480.0,
+      "discountPct": 0.0,
+      "discountAmount": 0.0,
+      "total": 10480.0,
+      "cashReceived": 10480.0,
+      "change": 0.0
+    }
+  ],
   "shipments": [
     {
       "id": "ship-demo-1",
