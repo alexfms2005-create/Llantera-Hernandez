@@ -99,8 +99,9 @@ def receive_shipment():
     qty = int(body.get("qty", 0))
     supplier = body.get("supplier", "Proveedor General")
     notes = body.get("notes", "")
+    store = body.get("store")
 
-    shipment, err = inventory.add_shipment(tire_id, qty, supplier, notes)
+    shipment, err = inventory.add_shipment(tire_id, qty, supplier, notes, store)
     if err:
         return jsonify({"error": err}), 400
     return jsonify({"success": True, "shipment": shipment, "db": database.load_db()})

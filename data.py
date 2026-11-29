@@ -61,8 +61,24 @@ def create_default_prices_by_store(base_price: float) -> dict:
     }
 
 
+def create_default_stock_by_store(base_stock: int, offset: int = 0) -> dict:
+    """Distribuye o genera existencias iniciales diferenciadas para cada una de las 9 sucursales."""
+    b = max(0, int(base_stock))
+    return {
+        "LTM": b,
+        "123": max(0, b - 2 if offset % 2 == 0 else b + 1),
+        "Ozumbilla": max(0, b + 2 if offset % 3 == 0 else b + 1),
+        "Tizayuca": max(0, b - 3 if offset % 2 == 1 else b - 1),
+        "Tepojaco": max(0, b - 4 if offset % 3 == 1 else b - 2),
+        "Zumpango": max(0, b - 1 if offset % 2 == 0 else b - 2),
+        "Full Tires": max(0, b + 4 if offset % 2 == 1 else b + 2),
+        "Palomas": max(0, b - 2 if offset % 3 == 2 else b - 1),
+        "Herradura": max(0, b - 3 if offset % 2 == 1 else b - 2),
+    }
+
+
 def get_default_tires() -> list:
-    """Catálogo inicial de llantas con especificaciones técnicas y precios por sucursal."""
+    """Catálogo inicial de llantas con especificaciones técnicas, precios y stock por sucursal."""
     return [
         {
             "id": "tire-1",
@@ -73,6 +89,7 @@ def get_default_tires() -> list:
             "price": 2650.0,
             "pricesByStore": create_default_prices_by_store(2650.0),
             "stock": 12,
+            "stockByStore": create_default_stock_by_store(12, 0),
             "description": "Llanta de turismo para sedán y hatchback. Máximo frenado en piso mojado y larga vida útil (91V).",
             "specs": "91V · Radial Tubeless",
             "photo": "",
@@ -86,6 +103,7 @@ def get_default_tires() -> list:
             "price": 1890.0,
             "pricesByStore": create_default_prices_by_store(1890.0),
             "stock": 16,
+            "stockByStore": create_default_stock_by_store(16, 1),
             "description": "Diseñada para uso diario en ciudad y carretera con compuesto de alto kilometraje y manejo silencioso.",
             "specs": "91H · Radial",
             "photo": "",
@@ -99,6 +117,7 @@ def get_default_tires() -> list:
             "price": 2980.0,
             "pricesByStore": create_default_prices_by_store(2980.0),
             "stock": 4,
+            "stockByStore": create_default_stock_by_store(4, 2),
             "description": "Alto desempeño en curvas y lluvia, ideal para autos compactos deportivos y sedanes medianos (94W).",
             "specs": "94W · Confort y agarre",
             "photo": "",
@@ -112,6 +131,7 @@ def get_default_tires() -> list:
             "price": 3150.0,
             "pricesByStore": create_default_prices_by_store(3150.0),
             "stock": 8,
+            "stockByStore": create_default_stock_by_store(8, 3),
             "description": "Para SUV y crossover. Reduce la resistencia al rodamiento y ofrece gran estabilidad en pavimento.",
             "specs": "102H · Green Performance",
             "photo": "",
@@ -125,6 +145,7 @@ def get_default_tires() -> list:
             "price": 4850.0,
             "pricesByStore": create_default_prices_by_store(4850.0),
             "stock": 6,
+            "stockByStore": create_default_stock_by_store(6, 4),
             "description": "Llanta todoterreno reforzada contra cortes en flanco. Tracción superior en terracería, lodo y asfalto.",
             "specs": "121/118S · CoreGard 3 capas",
             "photo": "",
@@ -138,6 +159,7 @@ def get_default_tires() -> list:
             "price": 1650.0,
             "pricesByStore": create_default_prices_by_store(1650.0),
             "stock": 10,
+            "stockByStore": create_default_stock_by_store(10, 5),
             "description": "Económica y confiable para autos subcompactos. Excelente absorción de baches y ahorro de combustible.",
             "specs": "84H · EcoPlus Technology",
             "photo": "",
@@ -151,6 +173,7 @@ def get_default_tires() -> list:
             "price": 3420.0,
             "pricesByStore": create_default_prices_by_store(3420.0),
             "stock": 3,
+            "stockByStore": create_default_stock_by_store(3, 6),
             "description": "Todo terreno versátil para pickup y SUV 4x4, gran tracción en grava y camino húmedo.",
             "specs": "111T · Agarre agresivo",
             "photo": "",
@@ -164,6 +187,7 @@ def get_default_tires() -> list:
             "price": 2390.0,
             "pricesByStore": create_default_prices_by_store(2390.0),
             "stock": 0,
+            "stockByStore": create_default_stock_by_store(0, 7),
             "description": "Llanta reforzada de 8 capas (104/102R) para camionetas de reparto, vans y carga ligera.",
             "specs": "104/102R · 8 Capas (Carga)",
             "photo": "",

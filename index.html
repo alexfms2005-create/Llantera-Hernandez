@@ -333,9 +333,15 @@
         <div class="split-panel">
           <form id="shipment-form" class="card-box">
             <h3>Registrar nuevo cargamento</h3>
-            <div class="form-field">
-              <label for="shipment-tire">Llanta recibida *</label>
-              <select id="shipment-tire" required></select>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="shipment-tire">Llanta recibida *</label>
+                <select id="shipment-tire" required></select>
+              </div>
+              <div class="form-field">
+                <label for="shipment-store">Sucursal de destino *</label>
+                <select id="shipment-store" required></select>
+              </div>
             </div>
             <div class="form-grid">
               <div class="form-field">
@@ -481,6 +487,17 @@
           </div>
           <p class="field-hint">Personaliza cuánto cuesta esta llanta en cada una de las 9 sucursales:</p>
           <div id="tire-store-prices-inputs" class="store-prices-grid"></div>
+        </div>
+
+        <div class="form-field full-width">
+          <div class="store-prices-header-row">
+            <label>Existencias / Inventario por Sucursal (Unidades)</label>
+            <button id="distribute-store-stock-btn" class="btn-ghost btn-sm" type="button">
+              Repartir stock base
+            </button>
+          </div>
+          <p class="field-hint">Define cuántas unidades físicas hay disponibles en cada una de las 9 sucursales:</p>
+          <div id="tire-store-stock-inputs" class="store-prices-grid"></div>
         </div>
 
         <div class="form-field">

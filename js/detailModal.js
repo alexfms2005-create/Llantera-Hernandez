@@ -13,6 +13,7 @@
     getTireById,
     getCartQty,
     getTirePrice,
+    getTireStock,
     buildTireGallery,
     showToast,
     bindBackdropClose,
@@ -40,13 +41,14 @@
 
     const currentStore = state.selectedStore;
     const currentPrice = getTirePrice(tire, currentStore);
+    const storeStock = getTireStock(tire, currentStore);
     const gallery = buildTireGallery(tire);
     const safeIdx = Math.min(state.detailPhotoIndex, gallery.length - 1);
     const activePhoto = gallery[safeIdx];
     const dims = parseTireSize(tire.size);
-    const badge = getStockBadgeInfo(tire.stock);
+    const badge = getStockBadgeInfo(storeStock);
     const inCart = getCartQty(tire.id);
-    const maxAddable = Math.max(0, tire.stock - inCart);
+    const maxAddable = Math.max(0, storeStock - inCart);
 
     state.detailQty = maxAddable === 0 ? 0 : Math.min(maxAddable, Math.max(1, state.detailQty));
     $("detail-breadcrumb").textContent = `Catálogo > ${tire.category} > ${tire.brand} ${tire.model} (${tire.size})`;
@@ -62,7 +64,8 @@
 
     const relatedHtml = getRecommendedTires(tire)
       .map((rel) => {
-        const relBadge = getStockBadgeInfo(rel.stock);
+        const relStock = getTireStock(rel, currentStore);
+        const relBadge = getStockBadgeInfo(relStock);
         const relPrice = getTirePrice(rel, currentStore);
         return `
           <button class="related-card" type="button" data-related-tire="${escapeHtml(rel.id)}">
@@ -194,7 +197,8 @@
             <tr><th>Diámetro de rin</th><td>${escapeHtml(dims.rim)}</td></tr>
             <tr><th>Categoría / Uso</th><td>${escapeHtml(tire.category)}</td></tr>
             <tr><th>Índice / Construcción</th><td>${escapeHtml(tire.specs || "Radial Tubeless (Sin cámara)")}</td></tr>
-            <tr><th>Stock en inventario</th><td>${tire.stock} unidades</td></tr>
+            <tr><th>Stock en sucursal activa (${escapeHtml(currentStore)})</th><td><strong style="color:var(--accent-red);">${storeStock} unidades</strong></td></tr>
+            <tr><th>Stock total en cadena (9 tiendas)</th><td>${tire.stock || 0} unidades</td></tr>
           </tbody></table>
         </div>
       </div>
@@ -213,7 +217,8 @@
     if (!tire) return;
     state.activeDetailTireId = tire.id;
     state.detailPhotoIndex = 0;
-    state.detailQty = tire.stock - getCartQty(tire.id) > 0 ? 1 : 0;
+    const storeStock = getTireStock(tire, state.selectedStore);
+    state.detailQty = storeStock - getCartQty(tire.id) > 0 ? 1 : 0;
     renderTireDetail();
     $("tire-detail-modal").hidden = false;
     $("tire-detail-body").scrollTop = 0;

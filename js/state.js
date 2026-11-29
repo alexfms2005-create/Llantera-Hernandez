@@ -27,6 +27,21 @@
     "Herradura": Math.round((basePrice * 1.02) / 10) * 10,
   }));
 
+  const createDefaultStockByStore = (POS.createDefaultStockByStore = (baseStock, offset = 0) => {
+    const b = Math.max(0, Math.floor(Number(baseStock || 0)));
+    return {
+      "LTM": b,
+      "123": Math.max(0, offset % 2 === 0 ? b - 2 : b + 1),
+      "Ozumbilla": Math.max(0, offset % 3 === 0 ? b + 2 : b + 1),
+      "Tizayuca": Math.max(0, offset % 2 === 1 ? b - 3 : b - 1),
+      "Tepojaco": Math.max(0, offset % 3 === 1 ? b - 4 : b - 2),
+      "Zumpango": Math.max(0, offset % 2 === 0 ? b - 1 : b - 2),
+      "Full Tires": Math.max(0, offset % 2 === 1 ? b + 4 : b + 2),
+      "Palomas": Math.max(0, offset % 3 === 2 ? b - 2 : b - 1),
+      "Herradura": Math.max(0, offset % 2 === 1 ? b - 3 : b - 2),
+    };
+  });
+
   const STORE_THEMES = (POS.STORE_THEMES = {
     "LTM": {
       slug: "ltm",
@@ -184,6 +199,16 @@
     return Number(tire.price || 0);
   };
 
+  POS.getTireStock = (tire, storeName) => {
+    if (!tire) return 0;
+    const store = storeName || POS.state.selectedStore || STORES[0];
+    if (tire.stockByStore && tire.stockByStore[store] !== undefined && tire.stockByStore[store] !== null && tire.stockByStore[store] !== "") {
+      const s = Number(tire.stockByStore[store]);
+      if (!Number.isNaN(s) && s >= 0) return Math.floor(s);
+    }
+    return Math.max(0, Math.floor(Number(tire.stock || 0)));
+  };
+
   POS.setStore = (newStore) => {
     if (!STORES.includes(newStore)) return;
     POS.state.selectedStore = newStore;
@@ -196,7 +221,7 @@
       POS.api.setStore(newStore);
     }
     POS.renderAll();
-    POS.showToast(`Sucursal activa: ${newStore} (precios actualizados)`);
+    POS.showToast(`Sucursal activa: ${newStore} (precios e inventario actualizados)`);
   };
 
   POS.getCartQty = (tireId) => {

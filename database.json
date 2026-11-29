@@ -10,7 +10,7 @@
     "Palomas",
     "Herradura"
   ],
-  "selectedStore": "Tizayuca",
+  "selectedStore": "LTM",
   "nextFolio": 1002,
   "inventory": [
     {
@@ -31,10 +31,21 @@
         "Palomas": 2730,
         "Herradura": 2700
       },
-      "stock": 12,
+      "stock": 103,
       "description": "Llanta de turismo para sedán y hatchback. Máximo frenado en piso mojado y larga vida útil (91V).",
       "specs": "91V · Radial Tubeless",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 12,
+        "123": 10,
+        "Ozumbilla": 14,
+        "Tizayuca": 11,
+        "Tepojaco": 10,
+        "Zumpango": 11,
+        "Full Tires": 14,
+        "Palomas": 11,
+        "Herradura": 10
+      }
     },
     {
       "id": "tire-2",
@@ -54,10 +65,21 @@
         "Palomas": 1950,
         "Herradura": 1930
       },
-      "stock": 16,
+      "stock": 137,
       "description": "Diseñada para uso diario en ciudad y carretera con compuesto de alto kilometraje y manejo silencioso.",
       "specs": "91H · Radial",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 16,
+        "123": 17,
+        "Ozumbilla": 17,
+        "Tizayuca": 13,
+        "Tepojaco": 12,
+        "Zumpango": 14,
+        "Full Tires": 20,
+        "Palomas": 15,
+        "Herradura": 13
+      }
     },
     {
       "id": "tire-3",
@@ -77,10 +99,21 @@
         "Palomas": 3070,
         "Herradura": 3040
       },
-      "stock": 4,
+      "stock": 29,
       "description": "Alto desempeño en curvas y lluvia, ideal para autos compactos deportivos y sedanes medianos (94W).",
       "specs": "94W · Confort y agarre",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 4,
+        "123": 2,
+        "Ozumbilla": 5,
+        "Tizayuca": 3,
+        "Tepojaco": 2,
+        "Zumpango": 3,
+        "Full Tires": 6,
+        "Palomas": 2,
+        "Herradura": 2
+      }
     },
     {
       "id": "tire-4",
@@ -100,10 +133,21 @@
         "Palomas": 3240,
         "Herradura": 3210
       },
-      "stock": 8,
+      "stock": 68,
       "description": "Para SUV y crossover. Reduce la resistencia al rodamiento y ofrece gran estabilidad en pavimento.",
       "specs": "102H · Green Performance",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 8,
+        "123": 9,
+        "Ozumbilla": 10,
+        "Tizayuca": 5,
+        "Tepojaco": 6,
+        "Zumpango": 6,
+        "Full Tires": 12,
+        "Palomas": 7,
+        "Herradura": 5
+      }
     },
     {
       "id": "tire-5",
@@ -123,10 +167,21 @@
         "Palomas": 5000,
         "Herradura": 4950
       },
-      "stock": 6,
+      "stock": 46,
       "description": "Llanta todoterreno reforzada contra cortes en flanco. Tracción superior en terracería, lodo y asfalto.",
       "specs": "121/118S · CoreGard 3 capas",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 6,
+        "123": 4,
+        "Ozumbilla": 7,
+        "Tizayuca": 5,
+        "Tepojaco": 2,
+        "Zumpango": 5,
+        "Full Tires": 8,
+        "Palomas": 5,
+        "Herradura": 4
+      }
     },
     {
       "id": "tire-6",
@@ -146,10 +201,21 @@
         "Palomas": 1700,
         "Herradura": 1680
       },
-      "stock": 10,
+      "stock": 84,
       "description": "Económica y confiable para autos subcompactos. Excelente absorción de baches y ahorro de combustible.",
       "specs": "84H · EcoPlus Technology",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 10,
+        "123": 11,
+        "Ozumbilla": 11,
+        "Tizayuca": 7,
+        "Tepojaco": 8,
+        "Zumpango": 8,
+        "Full Tires": 14,
+        "Palomas": 8,
+        "Herradura": 7
+      }
     },
     {
       "id": "tire-7",
@@ -169,10 +235,21 @@
         "Palomas": 3520,
         "Herradura": 3490
       },
-      "stock": 3,
+      "stock": 22,
       "description": "Todo terreno versátil para pickup y SUV 4x4, gran tracción en grava y camino húmedo.",
       "specs": "111T · Agarre agresivo",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 3,
+        "123": 1,
+        "Ozumbilla": 5,
+        "Tizayuca": 2,
+        "Tepojaco": 1,
+        "Zumpango": 2,
+        "Full Tires": 5,
+        "Palomas": 2,
+        "Herradura": 1
+      }
     },
     {
       "id": "tire-8",
@@ -192,10 +269,21 @@
         "Palomas": 2460,
         "Herradura": 2440
       },
-      "stock": 2,
+      "stock": 15,
       "description": "Llanta reforzada de 8 capas (104/102R) para camionetas de reparto, vans y carga ligera.",
       "specs": "104/102R · 8 Capas (Carga)",
-      "photo": ""
+      "photo": "",
+      "stockByStore": {
+        "LTM": 2,
+        "123": 3,
+        "Ozumbilla": 3,
+        "Tizayuca": 0,
+        "Tepojaco": 0,
+        "Zumpango": 0,
+        "Full Tires": 6,
+        "Palomas": 1,
+        "Herradura": 0
+      }
     }
   ],
   "team": [

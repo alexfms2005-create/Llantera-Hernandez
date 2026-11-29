@@ -5,9 +5,9 @@ Llantera Hernández - Punto de Venta
 
 import time
 from datetime import datetime
-from data import STORES
+from data import STORES, create_default_stock_by_store
 from database import load_db, save_db
-from inventory import get_tire_price
+from inventory import get_tire_price, get_tire_stock
 
 
 def process_sale_transaction(payload: dict) -> tuple[dict | None, str | None]:
@@ -57,15 +57,20 @@ def process_sale_transaction(payload: dict) -> tuple[dict | None, str | None]:
         if not tire:
             return None, f"Llanta {tire_id} no encontrada en inventario."
 
-        if tire["stock"] < qty:
-            return None, f"Stock insuficiente para {tire['brand']} {tire['model']} (Disponibles: {tire['stock']})."
+        available_in_store = get_tire_stock(tire, store)
+        if available_in_store < qty:
+            return None, f"Stock insuficiente en sucursal {store} para {tire['brand']} {tire['model']} (Disponibles en {store}: {available_in_store} unidades)."
 
         unit_price = get_tire_price(tire, store)
         line_total = round(unit_price * qty, 2)
         subtotal += line_total
 
-        # Descontar del inventario
-        tire["stock"] -= qty
+        # Descontar del inventario de la sucursal de forma atómica
+        if "stockByStore" not in tire or not isinstance(tire["stockByStore"], dict):
+            tire["stockByStore"] = create_default_stock_by_store(tire.get("stock", 0))
+
+        tire["stockByStore"][store] = max(0, int(tire["stockByStore"].get(store, 0)) - qty)
+        tire["stock"] = sum(int(v) for v in tire["stockByStore"].values())
 
         processed_items.append({
             "tireId": tire["id"],

@@ -16,6 +16,8 @@
     getStockBadgeInfo,
     getCartTotals,
     getTirePrice,
+    getTireStock,
+    createDefaultStockByStore,
     buildTireGallery,
   } = POS;
 
@@ -26,7 +28,8 @@
       .reduce((acc, s) => acc + s.total, 0);
 
     $("stat-sales-today").textContent = formatMoney(todayTotal);
-    const totalUnits = state.inventory.reduce((acc, t) => acc + (Number(t.stock) || 0), 0);
+    const currentStore = state.selectedStore || STORES[0];
+    const totalUnits = state.inventory.reduce((acc, t) => acc + (getTireStock(t, currentStore) || 0), 0);
     $("stat-total-units").textContent = `${totalUnits} ${totalUnits === 1 ? "unidad" : "unidades"}`;
     $("nav-orders-badge").textContent = String(state.orders.filter((o) => o.status !== "Entregado").length);
   }
@@ -107,10 +110,12 @@
   function renderCatalog() {
     const grid = $("catalog-grid");
     const q = state.searchQuery.trim().toLowerCase();
+    const currentStore = state.selectedStore || STORES[0];
 
     const filtered = state.inventory.filter((tire) => {
+      const storeStock = getTireStock(tire, currentStore);
       if (state.selectedCategory !== "Todas" && tire.category !== state.selectedCategory) return false;
-      if (state.onlyAvailable && tire.stock <= 0) return false;
+      if (state.onlyAvailable && storeStock <= 0) return false;
       if (!q) return true;
       return `${tire.brand} ${tire.model} ${tire.size} ${tire.category} ${tire.description}`.toLowerCase().includes(q);
     });
@@ -126,13 +131,14 @@
 
     grid.innerHTML = filtered
       .map((tire) => {
-        const badge = getStockBadgeInfo(tire.stock);
+        const storeStock = getTireStock(tire, currentStore);
+        const badge = getStockBadgeInfo(storeStock);
         const inCart = getCartQty(tire.id);
-        const remaining = tire.stock - inCart;
+        const remaining = storeStock - inCart;
         const gallery = buildTireGallery(tire);
-        const price = getTirePrice(tire, state.selectedStore);
+        const price = getTirePrice(tire, currentStore);
         const btnText =
-          tire.stock <= 0
+          storeStock <= 0
             ? "Sin existencias"
             : remaining <= 0
             ? `En ticket (${inCart})`
@@ -140,9 +146,9 @@
             ? `+ Agregar (${inCart} en ticket)`
             : "+ Agregar al ticket";
 
-        const currentTheme = POS.getStoreTheme ? POS.getStoreTheme(state.selectedStore) : { slug: "ltm" };
+        const currentTheme = POS.getStoreTheme ? POS.getStoreTheme(currentStore) : { slug: "ltm" };
         return `
-          <article class="tire-card tire-card-clickable ${tire.stock <= 0 ? "out-of-stock" : ""}" data-open-detail="${escapeHtml(tire.id)}">
+          <article class="tire-card tire-card-clickable ${storeStock <= 0 ? "out-of-stock" : ""}" data-open-detail="${escapeHtml(tire.id)}">
             <div>
               <div class="tire-card-thumb">
                 <img src="${gallery[0].src}" alt="${escapeHtml(tire.brand)} ${escapeHtml(tire.model)}" />
@@ -162,7 +168,7 @@
               <div class="price-stock-row">
                 <div class="price-stack">
                   <span class="tire-price">${formatMoney(price)}</span>
-                  <span class="tire-store-tag" data-store-theme="${currentTheme.slug}">Tienda: <strong>${escapeHtml(state.selectedStore)}</strong></span>
+                  <span class="tire-store-tag" data-store-theme="${currentTheme.slug}">Tienda: <strong>${escapeHtml(currentStore)}</strong></span>
                 </div>
                 <span class="stock-badge ${badge.className}">${badge.label}</span>
               </div>
@@ -201,13 +207,15 @@
       cartEl.innerHTML = state.cart
         .map((item) => {
           const tire = getTireById(item.tireId);
-          const unitPrice = getTirePrice(tire, state.selectedStore);
+          const currentStore = state.selectedStore || STORES[0];
+          const unitPrice = getTirePrice(tire, currentStore);
+          const storeStock = getTireStock(tire, currentStore);
           return `
             <div class="cart-item">
               <div class="cart-item-head">
                 <div>
                   <div class="cart-item-name">${escapeHtml(tire.brand)} ${escapeHtml(tire.model)}</div>
-                  <div class="cart-item-meta">${escapeHtml(tire.size)} · ${formatMoney(unitPrice)} c/u (${escapeHtml(state.selectedStore)}) · Stock: ${tire.stock}</div>
+                  <div class="cart-item-meta">${escapeHtml(tire.size)} · ${formatMoney(unitPrice)} c/u (${escapeHtml(currentStore)}) · Stock: ${storeStock}</div>
                 </div>
                 <button class="icon-btn" type="button" title="Quitar" data-remove-tire="${escapeHtml(tire.id)}">&times;</button>
               </div>
@@ -215,7 +223,7 @@
                 <div class="qty-stepper">
                   <button type="button" data-step-tire="${escapeHtml(tire.id)}" data-delta="-1">−</button>
                   <span>${item.qty}</span>
-                  <button type="button" data-step-tire="${escapeHtml(tire.id)}" data-delta="1" ${item.qty >= tire.stock ? "disabled" : ""}>+</button>
+                  <button type="button" data-step-tire="${escapeHtml(tire.id)}" data-delta="1" ${item.qty >= storeStock ? "disabled" : ""}>+</button>
                 </div>
                 <span class="cart-item-subtotal">${formatMoney(unitPrice * item.qty)}</span>
               </div>
@@ -245,12 +253,14 @@
 
   function addToCart(tireId, amount = 1) {
     const tire = getTireById(tireId);
-    if (!tire || tire.stock <= 0) return showToast("Esta llanta está agotada.");
+    const currentStore = state.selectedStore || STORES[0];
+    const storeStock = getTireStock(tire, currentStore);
+    if (!tire || storeStock <= 0) return showToast(`Esta llanta está agotada en sucursal ${currentStore}.`);
 
     const existing = state.cart.find((item) => item.tireId === tireId);
     const desired = (existing ? existing.qty : 0) + amount;
-    if (desired > tire.stock) {
-      return showToast(`Solo hay ${tire.stock} unidades disponibles de ${tire.brand} ${tire.model}.`);
+    if (desired > storeStock) {
+      return showToast(`Solo hay ${storeStock} unidades disponibles en ${currentStore} de ${tire.brand} ${tire.model}.`);
     }
 
     if (existing) existing.qty = desired;
@@ -268,9 +278,11 @@
       return renderPOS();
     }
 
+    const currentStore = state.selectedStore || STORES[0];
+    const storeStock = getTireStock(tire, currentStore);
     const next = state.cart[idx].qty + delta;
     if (next <= 0) state.cart.splice(idx, 1);
-    else if (next > tire.stock) return showToast(`Máximo ${tire.stock} unidades disponibles.`);
+    else if (next > storeStock) return showToast(`Máximo ${storeStock} unidades disponibles en ${currentStore}.`);
     else state.cart[idx].qty = next;
 
     renderPOS();
@@ -286,10 +298,13 @@
   }
 
   function buildPayload() {
+    const currentStore = state.selectedStore || STORES[0];
+
     for (const item of state.cart) {
       const tire = getTireById(item.tireId);
-      if (!tire || tire.stock < item.qty) {
-        showToast("Stock insuficiente en uno o más artículos.");
+      const storeStock = getTireStock(tire, currentStore);
+      if (!tire || storeStock < item.qty) {
+        showToast(`Stock insuficiente en sucursal ${currentStore} para ${tire ? tire.model : "el producto"}.`);
         renderPOS();
         return null;
       }
@@ -311,11 +326,14 @@
       change = cashReceived - totals.total;
     }
 
-    const currentStore = state.selectedStore || STORES[0];
-
     const items = state.cart.map((item) => {
       const tire = getTireById(item.tireId);
-      tire.stock -= item.qty;
+      if (!tire.stockByStore || typeof tire.stockByStore !== "object") {
+        tire.stockByStore = createDefaultStockByStore(tire.stock || 0);
+      }
+      tire.stockByStore[currentStore] = Math.max(0, (tire.stockByStore[currentStore] || 0) - item.qty);
+      tire.stock = Object.values(tire.stockByStore).reduce((a, b) => a + Number(b), 0);
+
       const unitPrice = getTirePrice(tire, currentStore);
       return {
         tireId: tire.id,

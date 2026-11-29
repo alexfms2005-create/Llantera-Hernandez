@@ -14,28 +14,34 @@
     getMemberById,
     getStockBadgeInfo,
     getTirePrice,
+    getTireStock,
     createDefaultPricesByStore,
+    createDefaultStockByStore,
     showToast,
     bindBackdropClose,
   } = POS;
 
   function renderInventory() {
-    const totalUnits = state.inventory.reduce((acc, t) => acc + t.stock, 0);
-    const lowStock = state.inventory.filter((t) => t.stock > 0 && t.stock <= 4).length;
-    const outStock = state.inventory.filter((t) => t.stock <= 0).length;
-    const value = state.inventory.reduce((acc, t) => acc + getTirePrice(t, state.selectedStore) * t.stock, 0);
+    const currentStore = state.selectedStore || STORES[0];
+    const totalUnitsInStore = state.inventory.reduce((acc, t) => acc + (getTireStock(t, currentStore) || 0), 0);
+    const lowStock = state.inventory.filter((t) => {
+      const s = getTireStock(t, currentStore);
+      return s > 0 && s <= 4;
+    }).length;
+    const outStock = state.inventory.filter((t) => getTireStock(t, currentStore) <= 0).length;
+    const value = state.inventory.reduce((acc, t) => acc + getTirePrice(t, currentStore) * (getTireStock(t, currentStore) || 0), 0);
 
     $("inventory-summary").innerHTML = `
       <div class="summary-card"><span>Modelos registrados</span><strong>${state.inventory.length}</strong></div>
-      <div class="summary-card"><span>Unidades totales</span><strong>${totalUnits}</strong></div>
-      <div class="summary-card"><span>Stock bajo (≤ 4)</span><strong>${lowStock}</strong></div>
-      <div class="summary-card"><span>Agotadas</span><strong>${outStock}</strong></div>
-      <div class="summary-card"><span>Valor stock en ${escapeHtml(state.selectedStore)} (MXN)</span><strong>${formatMoney(value)}</strong></div>`;
+      <div class="summary-card"><span>Unidades en ${escapeHtml(currentStore)}</span><strong>${totalUnitsInStore} unidades</strong></div>
+      <div class="summary-card"><span>Stock bajo en ${escapeHtml(currentStore)} (≤ 4)</span><strong>${lowStock}</strong></div>
+      <div class="summary-card"><span>Agotadas en ${escapeHtml(currentStore)}</span><strong>${outStock}</strong></div>
+      <div class="summary-card"><span>Valor inventario en ${escapeHtml(currentStore)} (MXN)</span><strong>${formatMoney(value)}</strong></div>`;
 
     // Actualizar encabezado de la tabla con la tienda activa
     const priceHeader = $("inventory-price-th") || document.querySelector("th.price-col-header");
     if (priceHeader) {
-      priceHeader.textContent = `Precio (${state.selectedStore})`;
+      priceHeader.textContent = `Precio (${currentStore})`;
     }
 
     const tbody = $("inventory-tbody");
@@ -46,8 +52,9 @@
 
     tbody.innerHTML = state.inventory
       .map((tire) => {
-        const badge = getStockBadgeInfo(tire.stock);
-        const storePrice = getTirePrice(tire, state.selectedStore);
+        const storeStock = getTireStock(tire, currentStore);
+        const badge = getStockBadgeInfo(storeStock);
+        const storePrice = getTirePrice(tire, currentStore);
         return `
           <tr>
             <td><strong>${escapeHtml(tire.brand)}</strong><br /><span>${escapeHtml(tire.model)}</span></td>
@@ -58,7 +65,10 @@
               <strong>${formatMoney(storePrice)}</strong>
               <div class="cart-item-meta" style="font-size:0.75rem;">Base: ${formatMoney(tire.price)}</div>
             </td>
-            <td class="text-center"><span class="stock-badge ${badge.className}">${badge.label}</span></td>
+            <td class="text-center">
+              <span class="stock-badge ${badge.className}">${badge.label}</span>
+              <div class="cart-item-meta" style="font-size:0.75rem;margin-top:0.2rem;">Cadena: ${tire.stock || 0} uds</div>
+            </td>
             <td class="text-right">
               <div class="table-actions">
                 <button class="btn-secondary btn-sm btn-with-icon" type="button" data-edit-tire="${escapeHtml(tire.id)}">
@@ -73,9 +83,18 @@
   }
 
   function renderShipments() {
+    const currentStore = state.selectedStore || STORES[0];
     $("shipment-tire").innerHTML = state.inventory
-      .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.brand)} ${escapeHtml(t.model)} (${escapeHtml(t.size)}) — Stock actual: ${t.stock}</option>`)
+      .map((t) => {
+        const storeStock = getTireStock(t, currentStore);
+        return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.brand)} ${escapeHtml(t.model)} (${escapeHtml(t.size)}) — Stock en ${escapeHtml(currentStore)}: ${storeStock} uds (Total: ${t.stock})</option>`;
+      })
       .join("");
+
+    const storeSelect = $("shipment-store");
+    if (storeSelect) {
+      storeSelect.innerHTML = STORES.map((s) => `<option value="${escapeHtml(s)}" ${s === currentStore ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+    }
 
     const list = $("shipments-list");
     if (state.shipments.length === 0) {
@@ -91,7 +110,7 @@
             <span class="icon-frame"><img src="Imagenes/Cargamento.png" alt="" /></span>
             <div>
               <strong>${escapeHtml(sh.tireLabel)}</strong>
-              <div class="cart-item-meta">${escapeHtml(sh.supplier)} · ${escapeHtml(formatDate(sh.createdAt))}</div>
+              <div class="cart-item-meta">${escapeHtml(sh.store ? `Destino: ${sh.store}` : "Sucursal: LTM")} · ${escapeHtml(sh.supplier)} · ${escapeHtml(formatDate(sh.createdAt))}</div>
               ${sh.notes ? `<div class="cart-item-meta">${escapeHtml(sh.notes)}</div>` : ""}
             </div>
           </div>
@@ -139,8 +158,9 @@
 
     container.innerHTML = STORES.map((s) => {
       const val = pricesByStore[s] != null ? pricesByStore[s] : "";
+      const sTheme = POS.getStoreTheme ? POS.getStoreTheme(s) : { slug: "ltm" };
       return `
-        <div class="store-price-field">
+        <div class="store-price-field" data-store-theme="${sTheme.slug}">
           <label for="store-price-${escapeHtml(s)}">${escapeHtml(s)}</label>
           <div class="input-with-symbol">
             <span>$</span>
@@ -151,6 +171,32 @@
               min="1"
               step="0.01"
               placeholder="0.00"
+              value="${val}"
+            />
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function renderStoreStockInputs(stockByStore = {}) {
+    const container = $("tire-store-stock-inputs");
+    if (!container) return;
+
+    container.innerHTML = STORES.map((s) => {
+      const val = stockByStore[s] != null ? stockByStore[s] : "";
+      const sTheme = POS.getStoreTheme ? POS.getStoreTheme(s) : { slug: "ltm" };
+      return `
+        <div class="store-price-field" data-store-theme="${sTheme.slug}">
+          <label for="store-stock-${escapeHtml(s)}">${escapeHtml(s)}</label>
+          <div class="input-with-symbol">
+            <span style="font-size:0.75rem;color:var(--store-accent-light, #a1a1aa);">uds</span>
+            <input
+              id="store-stock-${escapeHtml(s)}"
+              data-store-stock-input="${escapeHtml(s)}"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="0"
               value="${val}"
             />
           </div>
@@ -174,11 +220,13 @@
       $("tire-photo").value = tire.photo || "";
       $("tire-description").value = tire.description;
       renderStorePriceInputs(tire.pricesByStore || createDefaultPricesByStore(tire.price));
+      renderStoreStockInputs(tire.stockByStore || createDefaultStockByStore(tire.stock));
     } else {
       $("tire-modal-title").textContent = "Agregar Nueva Llanta";
       $("tire-form").reset();
       $("tire-id").value = "";
       renderStorePriceInputs({});
+      renderStoreStockInputs({});
     }
     $("tire-modal").hidden = false;
     $("tire-brand").focus();
@@ -192,6 +240,7 @@
     e.preventDefault();
     const id = $("tire-id").value.trim();
     const basePrice = Number($("tire-price").value);
+    const baseStock = Number.parseInt($("tire-stock").value, 10);
 
     // Recolectar precios diferenciados por tienda
     const pricesByStore = {};
@@ -202,6 +251,16 @@
       pricesByStore[s] = !Number.isNaN(val) && val > 0 ? val : (defaultCalculated[s] || basePrice);
     });
 
+    // Recolectar existencias diferenciadas por tienda
+    const stockByStore = {};
+    const defaultStockCalculated = createDefaultStockByStore(baseStock);
+    STORES.forEach((s) => {
+      const input = document.querySelector(`[data-store-stock-input="${s}"]`);
+      const val = input ? Number.parseInt(input.value, 10) : NaN;
+      stockByStore[s] = !Number.isNaN(val) && val >= 0 ? val : (defaultStockCalculated[s] || 0);
+    });
+    const totalCalculatedStock = Object.values(stockByStore).reduce((a, b) => a + Number(b), 0);
+
     const data = {
       brand: $("tire-brand").value.trim(),
       model: $("tire-model").value.trim(),
@@ -209,13 +268,14 @@
       category: $("tire-category").value,
       price: basePrice,
       pricesByStore,
-      stock: Number.parseInt($("tire-stock").value, 10),
+      stock: totalCalculatedStock,
+      stockByStore,
       specs: $("tire-specs").value.trim(),
       photo: $("tire-photo").value.trim(),
       description: $("tire-description").value.trim(),
     };
 
-    if (!data.brand || !data.model || !data.size || !data.description || Number.isNaN(data.price) || data.price <= 0 || Number.isNaN(data.stock) || data.stock < 0) {
+    if (!data.brand || !data.model || !data.size || !data.description || Number.isNaN(data.price) || data.price <= 0 || Number.isNaN(baseStock) || baseStock < 0) {
       return showToast("Completa todos los campos con valores válidos.");
     }
 
@@ -226,7 +286,10 @@
       const tire = getTireById(id);
       if (tire) Object.assign(tire, data);
       state.cart = state.cart
-        .map((c) => (c.tireId === id && c.qty > data.stock ? { ...c, qty: data.stock } : c))
+        .map((c) => {
+          const currentStoreStock = getTireStock(tire, state.selectedStore);
+          return (c.tireId === id && c.qty > currentStoreStock ? { ...c, qty: currentStoreStock } : c);
+        })
         .filter((c) => c.qty > 0);
       showToast(`Llanta ${data.brand} ${data.model} guardada en Python.`);
     } else {
@@ -315,6 +378,7 @@
     const qty = Number.parseInt($("shipment-qty").value, 10);
     const supplier = $("shipment-supplier").value.trim() || "Proveedor General";
     const notes = $("shipment-notes").value.trim();
+    const targetStore = $("shipment-store") ? $("shipment-store").value : (state.selectedStore || STORES[0]);
 
     if (!tireId || Number.isNaN(qty) || qty <= 0) {
       return showToast("Selecciona una llanta e ingresa una cantidad mayor a cero.");
@@ -324,23 +388,29 @@
     if (!tire) return;
 
     if (POS.api && typeof POS.api.addShipment === "function") {
-      const res = await POS.api.addShipment({ tireId, qty, supplier, notes });
+      const res = await POS.api.addShipment({ tireId, qty, supplier, notes, store: targetStore });
       if (res && res.db) {
         state.inventory = res.db.inventory;
         state.shipments = res.db.shipments;
         saveState();
         $("shipment-form").reset();
-        showToast(`Cargamento registrado en Python (+${qty} ${qty === 1 ? "unidad" : "unidades"}).`);
+        showToast(`Cargamento registrado en Python (+${qty} ${qty === 1 ? "unidad" : "unidades"} en ${targetStore}).`);
         return POS.renderAll();
       }
     }
 
-    tire.stock += qty;
+    if (!tire.stockByStore || typeof tire.stockByStore !== "object") {
+      tire.stockByStore = createDefaultStockByStore(tire.stock || 0);
+    }
+    tire.stockByStore[targetStore] = (tire.stockByStore[targetStore] || 0) + qty;
+    tire.stock = Object.values(tire.stockByStore).reduce((a, b) => a + Number(b), 0);
+
     state.shipments.unshift({
       id: `ship-${Date.now()}`,
       tireId: tire.id,
       tireLabel: `${tire.brand} ${tire.model} (${tire.size})`,
       qty,
+      store: targetStore,
       supplier,
       notes,
       createdAt: new Date().toISOString(),
@@ -348,7 +418,7 @@
 
     saveState();
     $("shipment-form").reset();
-    showToast(`Se sumaron +${qty} unidades a ${tire.brand} ${tire.model}.`);
+    showToast(`Se sumaron +${qty} unidades a ${tire.brand} ${tire.model} en ${targetStore}.`);
     POS.renderAll();
   }
 
@@ -376,6 +446,24 @@
           if (input) input.value = calc[s] || basePrice;
         });
         showToast("Precios diferenciados calculados según el precio base.");
+      });
+    }
+
+    // Botón para repartir existencias base entre las 9 tiendas
+    const distributeStockBtn = $("distribute-store-stock-btn");
+    if (distributeStockBtn) {
+      distributeStockBtn.addEventListener("click", () => {
+        const baseStock = Number.parseInt($("tire-stock").value, 10);
+        if (Number.isNaN(baseStock) || baseStock < 0) {
+          showToast("Ingresa primero las unidades disponibles base.");
+          return;
+        }
+        const calcStock = createDefaultStockByStore(baseStock);
+        STORES.forEach((s) => {
+          const input = document.querySelector(`[data-store-stock-input="${s}"]`);
+          if (input) input.value = calcStock[s] != null ? calcStock[s] : baseStock;
+        });
+        showToast("Existencias distribuidas entre las 9 sucursales.");
       });
     }
 
