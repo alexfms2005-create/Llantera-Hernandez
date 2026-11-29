@@ -95,7 +95,7 @@
               ${sh.notes ? `<div class="cart-item-meta">${escapeHtml(sh.notes)}</div>` : ""}
             </div>
           </div>
-          <span class="stock-badge stock-low">+${sh.qty} uds</span>
+          <span class="stock-badge stock-low">+${sh.qty} ${sh.qty === 1 ? "unidad" : "unidades"}</span>
         </div>`
       )
       .join("");
@@ -330,7 +330,7 @@
         state.shipments = res.db.shipments;
         saveState();
         $("shipment-form").reset();
-        showToast(`Cargamento registrado en Python (+${qty} uds).`);
+        showToast(`Cargamento registrado en Python (+${qty} ${qty === 1 ? "unidad" : "unidades"}).`);
         return POS.renderAll();
       }
     }

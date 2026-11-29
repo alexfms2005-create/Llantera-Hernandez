@@ -143,7 +143,9 @@ def generate_ticket_text(sale: dict) -> str:
         lines.append(f"    ${it['unitPrice']:.2f} c/u -> ${it['lineTotal']:.2f}")
 
     lines.append("----------------------------------------")
-    lines.append(f"Subtotal ({sale.get('totalUnits', 0)} uds): ${sale.get('subtotal', 0.0):.2f}")
+    total_units = sale.get("totalUnits", 0)
+    unit_label = "unidad" if total_units == 1 else "unidades"
+    lines.append(f"Subtotal ({total_units} {unit_label}): ${sale.get('subtotal', 0.0):.2f}")
     if sale.get("discountAmount", 0) > 0:
         lines.append(f"Descuento ({sale.get('discountPct', 0)}%): -${sale.get('discountAmount', 0.0):.2f}")
     lines.append(f"TOTAL: ${sale.get('total', 0.0):.2f}")

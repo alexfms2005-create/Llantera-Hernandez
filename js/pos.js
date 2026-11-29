@@ -26,7 +26,8 @@
       .reduce((acc, s) => acc + s.total, 0);
 
     $("stat-sales-today").textContent = formatMoney(todayTotal);
-    $("stat-total-units").textContent = `${state.inventory.reduce((acc, t) => acc + t.stock, 0)} uds`;
+    const totalUnits = state.inventory.reduce((acc, t) => acc + (Number(t.stock) || 0), 0);
+    $("stat-total-units").textContent = `${totalUnits} ${totalUnits === 1 ? "unidad" : "unidades"}`;
     $("nav-orders-badge").textContent = String(state.orders.filter((o) => o.status !== "Entregado").length);
   }
 

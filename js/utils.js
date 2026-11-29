@@ -42,7 +42,7 @@
   };
 
   POS.getStockBadgeInfo = (stock) => {
-    if (stock <= 0) return { className: "stock-zero", label: "Agotado (0 uds)" };
+    if (stock <= 0) return { className: "stock-zero", label: "Agotado (0 unidades)" };
     if (stock <= 4) return { className: "stock-low", label: `Últimas ${stock} ${stock === 1 ? "unidad" : "unidades"}` };
     return { className: "stock-ok", label: `${stock} disponibles` };
   };

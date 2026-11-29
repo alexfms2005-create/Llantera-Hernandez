@@ -152,7 +152,7 @@
       "----------------------------------------",
       ...sale.items.map((it) => `${it.qty}x ${it.name} (${it.size})\n    ${formatMoney(it.unitPrice)} c/u -> ${formatMoney(it.lineTotal)}`),
       "----------------------------------------",
-      `Subtotal (${sale.totalUnits} uds): ${formatMoney(sale.subtotal)}`,
+      `Subtotal (${sale.totalUnits} ${sale.totalUnits === 1 ? "unidad" : "unidades"}): ${formatMoney(sale.subtotal)}`,
       sale.discountAmount > 0 ? `Descuento (${sale.discountPct}%): -${formatMoney(sale.discountAmount)}` : null,
       `TOTAL: ${formatMoney(sale.total)}`,
       sale.paymentMethod === "Efectivo" ? `Recibido: ${formatMoney(sale.cashReceived)} | Cambio: ${formatMoney(sale.change)}` : null,
@@ -194,7 +194,7 @@
       </div>
       <table class="receipt-items"><thead><tr><th>Descripción</th><th>Importe</th></tr></thead><tbody>${rowsHtml}</tbody></table>
       <div class="receipt-totals">
-        <div><span>Subtotal (${sale.totalUnits} uds)</span><span>${formatMoney(sale.subtotal)}</span></div>
+        <div><span>Subtotal (${sale.totalUnits} ${sale.totalUnits === 1 ? "unidad" : "unidades"})</span><span>${formatMoney(sale.subtotal)}</span></div>
         ${sale.discountAmount > 0 ? `<div><span>Descuento (${sale.discountPct}%)</span><span>-${formatMoney(sale.discountAmount)}</span></div>` : ""}
         <div class="receipt-grand"><span>TOTAL</span><span>${formatMoney(sale.total)}</span></div>
         ${sale.paymentMethod === "Efectivo" ? `<div><span>Efectivo recibido</span><span>${formatMoney(sale.cashReceived)}</span></div><div><span>Cambio</span><span>${formatMoney(sale.change)}</span></div>` : ""}

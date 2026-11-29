@@ -220,11 +220,13 @@ textarea {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #a1a1aa;
+  white-space: nowrap;
 }
 
 .stat-pill strong {
   font-size: 0.95rem;
   color: #ffffff;
+  white-space: nowrap;
 }
 
 /* Views */
