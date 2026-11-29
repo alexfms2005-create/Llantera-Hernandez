@@ -37,6 +37,23 @@
     const label = $("selected-store-label");
     const cartLabel = $("cart-store-name-label");
     const optionsList = $("custom-store-options-list");
+    const trigger = $("custom-store-trigger");
+    const cartBanner = $("cart-store-banner");
+    const currentTheme = POS.getStoreTheme ? POS.getStoreTheme(state.selectedStore) : { slug: "ltm", tag: "Matriz Central", badgeShort: "SUCURSAL" };
+
+    if (trigger) {
+      trigger.setAttribute("data-store-theme", currentTheme.slug);
+      const topBadge = trigger.querySelector(".store-badge-tag");
+      if (topBadge) topBadge.textContent = currentTheme.badgeShort;
+    }
+
+    if (cartBanner) {
+      cartBanner.setAttribute("data-store-theme", currentTheme.slug);
+      const cartPill = cartBanner.querySelector(".cart-store-pill-tag");
+      if (cartPill) cartPill.textContent = `SUCURSAL ASIGNADA · ${currentTheme.tag.toUpperCase()}`;
+      const cartDesc = cartBanner.querySelector(".cart-store-desc");
+      if (cartDesc) cartDesc.textContent = `Precios y catálogo oficial de ${state.selectedStore} aplicados`;
+    }
 
     if (label) {
       label.textContent = state.selectedStore;
@@ -48,11 +65,13 @@
     if (optionsList) {
       optionsList.innerHTML = STORES.map((s) => {
         const isSelected = s === state.selectedStore;
+        const sTheme = POS.getStoreTheme ? POS.getStoreTheme(s) : { slug: "ltm", tag: "Sucursal" };
         return `
-          <button type="button" class="custom-store-item ${isSelected ? "active" : ""}" data-choose-store="${escapeHtml(s)}">
+          <button type="button" class="custom-store-item ${isSelected ? "active" : ""}" data-choose-store="${escapeHtml(s)}" data-store-theme="${sTheme.slug}">
             <span class="store-item-left">
               <span class="store-dot ${isSelected ? "active" : ""}"></span>
               <strong class="store-item-name">${escapeHtml(s)}</strong>
+              <span class="store-item-theme-tag">${escapeHtml(sTheme.tag)}</span>
             </span>
             ${isSelected ? '<span class="store-active-pill">ACTIVA</span>' : '<span class="store-select-hint">Elegir</span>'}
           </button>`;
@@ -121,6 +140,7 @@
             ? `+ Agregar (${inCart} en ticket)`
             : "+ Agregar al ticket";
 
+        const currentTheme = POS.getStoreTheme ? POS.getStoreTheme(state.selectedStore) : { slug: "ltm" };
         return `
           <article class="tire-card tire-card-clickable ${tire.stock <= 0 ? "out-of-stock" : ""}" data-open-detail="${escapeHtml(tire.id)}">
             <div>
@@ -142,7 +162,7 @@
               <div class="price-stock-row">
                 <div class="price-stack">
                   <span class="tire-price">${formatMoney(price)}</span>
-                  <span class="tire-store-tag">Tienda: <strong>${escapeHtml(state.selectedStore)}</strong></span>
+                  <span class="tire-store-tag" data-store-theme="${currentTheme.slug}">Tienda: <strong>${escapeHtml(state.selectedStore)}</strong></span>
                 </div>
                 <span class="stock-badge ${badge.className}">${badge.label}</span>
               </div>
@@ -384,20 +404,27 @@
     if (!grid) return;
     grid.innerHTML = STORES.map((s) => {
       const isSelected = s === tempSelectedStore;
+      const sTheme = POS.getStoreTheme ? POS.getStoreTheme(s) : { slug: "ltm", tag: "Sucursal" };
       return `
-        <button type="button" class="welcome-store-card ${isSelected ? "active" : ""}" data-welcome-store="${escapeHtml(s)}">
+        <button type="button" class="welcome-store-card ${isSelected ? "active" : ""}" data-welcome-store="${escapeHtml(s)}" data-store-theme="${sTheme.slug}">
           <div class="welcome-card-header">
             <span class="welcome-card-icon"></span>
-            <span class="welcome-card-badge">${isSelected ? "SELECCIONADA" : "DISPONIBLE"}</span>
+            <span class="welcome-card-badge">${isSelected ? "SELECCIONADA" : escapeHtml(sTheme.tag)}</span>
           </div>
           <strong class="welcome-card-name">${escapeHtml(s)}</strong>
-          <span class="welcome-card-desc">Lista oficial & inventario</span>
+          <span class="welcome-card-desc">${escapeHtml(sTheme.tag)} · Precios oficiales</span>
         </button>
       `;
     }).join("");
 
     const btnText = $("welcome-selected-store-btn-text");
     if (btnText) btnText.textContent = tempSelectedStore;
+
+    const confirmBtn = $("welcome-confirm-btn");
+    if (confirmBtn) {
+      const activeTheme = POS.getStoreTheme ? POS.getStoreTheme(tempSelectedStore) : { slug: "ltm" };
+      confirmBtn.setAttribute("data-store-theme", activeTheme.slug);
+    }
   }
 
   function openWelcomeStoreModal() {

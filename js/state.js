@@ -27,6 +27,94 @@
     "Herradura": Math.round((basePrice * 1.02) / 10) * 10,
   }));
 
+  const STORE_THEMES = (POS.STORE_THEMES = {
+    "LTM": {
+      slug: "ltm",
+      tag: "Matriz Central",
+      badgeShort: "MATRIZ",
+      color: "#ff2a4b",
+      colorLight: "#ff4d6d",
+      glow: "rgba(255, 42, 75, 0.45)",
+      fontFamily: "'Impact', 'Arial Black', sans-serif",
+    },
+    "123": {
+      slug: "123",
+      tag: "Sucursal Exprés",
+      badgeShort: "EXPRÉS",
+      color: "#ff7700",
+      colorLight: "#ffa033",
+      glow: "rgba(255, 119, 0, 0.45)",
+      fontFamily: "'Trebuchet MS', 'Arial Black', sans-serif",
+    },
+    "Ozumbilla": {
+      slug: "ozumbilla",
+      tag: "Sucursal Centro",
+      badgeShort: "CENTRO",
+      color: "#10b981",
+      colorLight: "#34d399",
+      glow: "rgba(16, 185, 129, 0.45)",
+      fontFamily: "'Century Gothic', 'Segoe UI', sans-serif",
+    },
+    "Tizayuca": {
+      slug: "tizayuca",
+      tag: "Corredor Norte",
+      badgeShort: "NORTE",
+      color: "#00c4ee",
+      colorLight: "#38d9fa",
+      glow: "rgba(0, 196, 238, 0.45)",
+      fontFamily: "'Copperplate', 'Consolas', monospace",
+    },
+    "Tepojaco": {
+      slug: "tepojaco",
+      tag: "Distrito Sur",
+      badgeShort: "SUR",
+      color: "#a855f7",
+      colorLight: "#c084fc",
+      glow: "rgba(168, 85, 247, 0.45)",
+      fontFamily: "'Verdana', sans-serif",
+    },
+    "Zumpango": {
+      slug: "zumpango",
+      tag: "Zona Poniente",
+      badgeShort: "PONIENTE",
+      color: "#eab308",
+      colorLight: "#facc15",
+      glow: "rgba(234, 179, 8, 0.45)",
+      fontFamily: "'Franklin Gothic Medium', 'Arial Narrow', sans-serif",
+    },
+    "Full Tires": {
+      slug: "full-tires",
+      tag: "Alta Gama / Sport",
+      badgeShort: "SPORT",
+      color: "#2563eb",
+      colorLight: "#60a5fa",
+      glow: "rgba(37, 99, 235, 0.45)",
+      fontFamily: "'Arial Black', sans-serif",
+    },
+    "Palomas": {
+      slug: "palomas",
+      tag: "Eje Oriente",
+      badgeShort: "ORIENTE",
+      color: "#ec4899",
+      colorLight: "#f472b6",
+      glow: "rgba(236, 72, 153, 0.45)",
+      fontFamily: "'Georgia', 'Cambria', serif",
+    },
+    "Herradura": {
+      slug: "herradura",
+      tag: "Parque Industrial",
+      badgeShort: "INDUSTRIAL",
+      color: "#84cc16",
+      colorLight: "#a3e635",
+      glow: "rgba(132, 204, 22, 0.45)",
+      fontFamily: "'Lucida Console', 'Courier New', monospace",
+    },
+  });
+
+  POS.getStoreTheme = (storeName) => {
+    return STORE_THEMES[storeName] || STORE_THEMES["LTM"];
+  };
+
   const STORAGE_KEYS = {
     INVENTORY: "llantera_hernandez_inventory_v1",
     SALES: "llantera_hernandez_sales_v1",
