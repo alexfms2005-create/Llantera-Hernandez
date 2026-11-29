@@ -376,6 +376,51 @@
     POS.switchView("orders");
   }
 
+  let tempSelectedStore = state.selectedStore || STORES[0];
+
+  function renderWelcomeStoreGrid() {
+    const grid = $("welcome-stores-grid");
+    if (!grid) return;
+    grid.innerHTML = STORES.map((s) => {
+      const isSelected = s === tempSelectedStore;
+      return `
+        <button type="button" class="welcome-store-card ${isSelected ? "active" : ""}" data-welcome-store="${escapeHtml(s)}">
+          <div class="welcome-card-header">
+            <span class="welcome-card-icon"></span>
+            <span class="welcome-card-badge">${isSelected ? "SELECCIONADA" : "DISPONIBLE"}</span>
+          </div>
+          <strong class="welcome-card-name">${escapeHtml(s)}</strong>
+          <span class="welcome-card-desc">Lista oficial & inventario</span>
+        </button>
+      `;
+    }).join("");
+
+    const btnText = $("welcome-selected-store-btn-text");
+    if (btnText) btnText.textContent = tempSelectedStore;
+  }
+
+  function openWelcomeStoreModal() {
+    const modal = $("store-welcome-modal");
+    if (!modal) return;
+    tempSelectedStore = state.selectedStore || STORES[0];
+    renderWelcomeStoreGrid();
+    modal.hidden = false;
+  }
+
+  function closeWelcomeStoreModal() {
+    const modal = $("store-welcome-modal");
+    if (modal) modal.hidden = true;
+  }
+
+  function confirmWelcomeStoreSelection() {
+    if (tempSelectedStore) {
+      POS.setStore(tempSelectedStore);
+      sessionStorage.setItem("llantera_session_store_selected", tempSelectedStore);
+      sessionStorage.setItem("llantera_welcome_shown", "1");
+    }
+    closeWelcomeStoreModal();
+  }
+
   function renderPOS() {
     renderStoreSelectors();
     renderAssigneeSelect();
@@ -480,11 +525,45 @@
     $("cash-received").addEventListener("input", () => updateCashChange(getCartTotals().total));
     $("checkout-btn").addEventListener("click", completeSale);
     $("save-order-btn").addEventListener("click", createPendingOrder);
+
+    // Eventos del Modal de Bienvenida (Selección de Sucursal al abrir el sistema)
+    const welcomeGrid = $("welcome-stores-grid");
+    if (welcomeGrid) {
+      welcomeGrid.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-welcome-store]");
+        if (!card) return;
+        tempSelectedStore = card.dataset.welcomeStore;
+        renderWelcomeStoreGrid();
+      });
+
+      welcomeGrid.addEventListener("dblclick", (e) => {
+        const card = e.target.closest("[data-welcome-store]");
+        if (!card) return;
+        tempSelectedStore = card.dataset.welcomeStore;
+        confirmWelcomeStoreSelection();
+      });
+    }
+
+    const welcomeConfirmBtn = $("welcome-confirm-btn");
+    if (welcomeConfirmBtn) {
+      welcomeConfirmBtn.addEventListener("click", confirmWelcomeStoreSelection);
+    }
+
+    const cartBanner = $("cart-store-banner");
+    if (cartBanner) {
+      cartBanner.style.cursor = "pointer";
+      cartBanner.title = "Haz clic para cambiar de sucursal";
+      cartBanner.addEventListener("click", () => {
+        openWelcomeStoreModal();
+      });
+    }
   }
 
   POS.renderTopbarStats = renderTopbarStats;
   POS.renderStoreSelectors = renderStoreSelectors;
   POS.renderPOS = renderPOS;
   POS.addToCart = addToCart;
+  POS.openWelcomeStoreModal = openWelcomeStoreModal;
+  POS.closeWelcomeStoreModal = closeWelcomeStoreModal;
   POS.bindPosEvents = bindPosEvents;
 })();

@@ -1955,7 +1955,7 @@ textarea {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 260px;
+  width: 270px;
   box-sizing: border-box;
   background: rgba(14, 14, 18, 0.98);
   backdrop-filter: blur(16px);
@@ -1967,6 +1967,15 @@ textarea {
   z-index: 1000;
   animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.custom-store-menu::-webkit-scrollbar,
+.custom-store-menu *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 @keyframes dropdownFadeIn {
@@ -2097,14 +2106,14 @@ textarea {
   border-width: 0;
 }
 
-/* Cart Store Display Banner (High Contrast) */
+/* Cart Store Display Banner (Ultra High Contrast, Large Readable Font) */
 .cart-store-banner {
-  margin-bottom: 0.6rem;
-  background: #111115;
-  border: 1.5px solid rgba(225, 29, 72, 0.45);
-  border-radius: 9px;
-  padding: 0.6rem 0.95rem;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  margin-bottom: 0.65rem;
+  background: #0f0f14 !important;
+  border: 1.5px solid #ff2a4b !important;
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 14px rgba(225, 29, 72, 0.25) !important;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -2112,16 +2121,17 @@ textarea {
 }
 
 .cart-store-banner:hover {
-  border-color: #ff2b56;
-  box-shadow: 0 4px 18px rgba(225, 29, 72, 0.25);
+  border-color: #ff334b !important;
+  box-shadow: 0 4px 20px rgba(225, 29, 72, 0.4) !important;
 }
 
 .cart-store-pill-tag {
-  font-size: 0.76rem;
-  font-weight: 800;
+  font-size: 0.82rem;
+  font-weight: 900;
   letter-spacing: 0.08em;
-  color: #ff334b;
+  color: #ff334b !important;
   text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(255, 51, 75, 0.4);
 }
 
 .cart-store-active-row {
@@ -2135,18 +2145,21 @@ textarea {
 }
 
 .cart-store-title {
-  font-size: 1.3rem;
-  font-weight: 900;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
+  font-size: 1.55rem;
+  font-weight: 950;
+  color: #ffffff !important;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
 }
 
 .cart-store-desc {
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: #d4d4d8;
-  margin-top: 0.2rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff !important;
+  opacity: 0.95;
+  margin-top: 0.25rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
 .price-stack {
@@ -2277,6 +2290,233 @@ textarea {
   font-size: 0.75rem;
   padding: 0.2rem 0.55rem;
   border-radius: 4px;
+}
+
+/* ==========================================================================
+   MODAL DE BIENVENIDA / SELECCIÓN DE SUCURSAL (AL ABRIR EL SISTEMA)
+   ========================================================================== */
+.modal-welcome-store {
+  max-width: 680px;
+  width: 95%;
+  background: radial-gradient(circle at top right, #1f181c 0%, #0d0d11 60%, #08080a 100%);
+  border: 1.5px solid rgba(225, 29, 72, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(225, 29, 72, 0.18);
+  overflow: hidden;
+  padding: 0;
+  animation: modalScaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalScaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.welcome-modal-top {
+  padding: 1.5rem 1.8rem 1.1rem;
+  background: linear-gradient(180deg, rgba(225, 29, 72, 0.12) 0%, rgba(13, 13, 17, 0) 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.welcome-brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.welcome-logo-svg {
+  filter: drop-shadow(0 0 10px rgba(255, 26, 26, 0.5));
+  flex-shrink: 0;
+}
+
+.welcome-title {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.welcome-subtitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ff385c;
+  text-transform: uppercase;
+}
+
+.welcome-modal-body {
+  padding: 1.3rem 1.8rem;
+}
+
+.welcome-prompt-box h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 0.35rem;
+}
+
+.welcome-prompt-box p {
+  font-size: 0.88rem;
+  color: #d4d4d8;
+  margin: 0 0 1.2rem;
+  line-height: 1.4;
+}
+
+.welcome-stores-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-store-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0.95rem 1rem;
+  min-height: 90px;
+  background: #141419;
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+
+.welcome-store-card:hover {
+  background: #1b1b22;
+  border-color: rgba(225, 29, 72, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 16px rgba(225, 29, 72, 0.2);
+}
+
+.welcome-store-card.active {
+  background: linear-gradient(145deg, #24161a 0%, #151114 100%);
+  border-color: #ff1a1a;
+  box-shadow: 0 0 0 1px #ff1a1a, 0 8px 24px rgba(225, 29, 72, 0.35);
+  transform: translateY(-2px);
+}
+
+.welcome-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 0.3rem;
+}
+
+.welcome-card-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #52525b;
+  transition: all 0.2s;
+}
+
+.welcome-store-card.active .welcome-card-icon {
+  background: #ff1a1a;
+  box-shadow: 0 0 8px #ff1a1a;
+}
+
+.welcome-card-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #a1a1aa;
+}
+
+.welcome-store-card.active .welcome-card-badge {
+  background: rgba(225, 29, 72, 0.25);
+  color: #ff4d6d;
+  border: 1px solid rgba(225, 29, 72, 0.5);
+}
+
+.welcome-card-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.welcome-card-desc {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #a1a1aa;
+  margin-top: 0.2rem;
+}
+
+.welcome-store-card.active .welcome-card-desc {
+  color: #e4e4e7;
+}
+
+.welcome-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem 1.8rem;
+  background: rgba(10, 10, 14, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.welcome-footer-hint {
+  font-size: 0.78rem;
+  color: #a1a1aa;
+  max-width: 300px;
+  line-height: 1.35;
+}
+
+#welcome-confirm-btn {
+  padding: 0.8rem 1.6rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ff1a1a 0%, #c8102e 100%);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(225, 29, 72, 0.45);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+#welcome-confirm-btn:hover {
+  background: linear-gradient(135deg, #ff3333 0%, #e11d48 100%);
+  box-shadow: 0 6px 24px rgba(225, 29, 72, 0.65);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .welcome-stores-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .welcome-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #welcome-confirm-btn {
+    justify-content: center;
+    width: 100%;
+  }
 }
 
 /* Print styles: print only the receipt */

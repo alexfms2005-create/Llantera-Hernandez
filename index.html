@@ -604,6 +604,44 @@
   <!-- Notificación tipo toast -->
   <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
 
+  <!-- MODAL DE INICIO: Selección de Sucursal antes de mostrar precios -->
+  <div id="store-welcome-modal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card modal-welcome-store" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
+      <div class="welcome-modal-top">
+        <div class="welcome-brand-badge">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" class="welcome-logo-svg">
+            <circle cx="18" cy="18" r="16" stroke="#ff1a1a" stroke-width="3" />
+            <circle cx="18" cy="18" r="8" stroke="#ffffff" stroke-width="2.5" />
+            <line x1="18" y1="2" x2="18" y2="10" stroke="#ff1a1a" stroke-width="2.5" />
+            <line x1="18" y1="26" x2="18" y2="34" stroke="#ff1a1a" stroke-width="2.5" />
+            <line x1="2" y1="18" x2="10" y2="18" stroke="#ff1a1a" stroke-width="2.5" />
+            <line x1="26" y1="18" x2="34" y2="18" stroke="#ff1a1a" stroke-width="2.5" />
+          </svg>
+          <div>
+            <h2 id="welcome-modal-title" class="welcome-title">LLANTERA HERNÁNDEZ</h2>
+            <span class="welcome-subtitle">Punto de Venta · Control de Mostrador</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-modal-body">
+        <div class="welcome-prompt-box">
+          <h3>Selecciona tu Sucursal de Operación</h3>
+          <p>Indica en qué tienda estás atendiendo para cargar su lista de precios oficial y catálogo de llantas antes de comenzar:</p>
+        </div>
+
+        <div class="welcome-stores-grid" id="welcome-stores-grid"></div>
+      </div>
+
+      <div class="welcome-modal-footer">
+        <span class="welcome-footer-hint">Puedes cambiar de sucursal en cualquier momento desde la barra superior.</span>
+        <button id="welcome-confirm-btn" class="btn-primary btn-lg" type="button">
+          Iniciar Turno en <span id="welcome-selected-store-btn-text">LTM</span> ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script defer src="js/utils.js"></script>
   <script defer src="js/state.js"></script>
   <script defer src="js/api.js"></script>

@@ -52,12 +52,20 @@
   POS.bindInventoryAndTeamEvents();
 
   // Carga inicial desde el servidor Python Flask
+  function showInitialStoreModal() {
+    if (typeof POS.openWelcomeStoreModal === "function") {
+      POS.openWelcomeStoreModal();
+    }
+  }
+
   if (POS.api && typeof POS.api.loadAllData === "function") {
     POS.api.loadAllData().then(() => {
       POS.renderAll();
+      showInitialStoreModal();
     });
   } else {
     POS.renderAll();
+    showInitialStoreModal();
   }
 })();
 
