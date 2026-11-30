@@ -336,25 +336,23 @@
         <div class="split-panel">
           <form id="shipment-form" class="card-box">
             <h3>Registrar nuevo cargamento</h3>
+            <div class="form-field">
+              <label for="shipment-tire">Llanta recibida *</label>
+              <select id="shipment-tire" required></select>
+            </div>
             <div class="form-grid">
-              <div class="form-field">
-                <label for="shipment-tire">Llanta recibida *</label>
-                <select id="shipment-tire" required></select>
-              </div>
               <div class="form-field">
                 <label for="shipment-store">Sucursal de destino *</label>
                 <select id="shipment-store" required></select>
               </div>
-            </div>
-            <div class="form-grid">
               <div class="form-field">
                 <label for="shipment-qty">Unidades recibidas *</label>
                 <input id="shipment-qty" type="number" min="1" step="1" required placeholder="8" />
               </div>
-              <div class="form-field">
-                <label for="shipment-supplier">Proveedor / Guía *</label>
-                <input id="shipment-supplier" type="text" required placeholder="Distribuidora del Norte" />
-              </div>
+            </div>
+            <div class="form-field">
+              <label for="shipment-supplier">Proveedor / Guía *</label>
+              <input id="shipment-supplier" type="text" required placeholder="Distribuidora del Norte" />
             </div>
             <div class="form-field">
               <label for="shipment-notes">Observaciones (opcional)</label>

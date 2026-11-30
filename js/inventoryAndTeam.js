@@ -87,7 +87,8 @@
     $("shipment-tire").innerHTML = state.inventory
       .map((t) => {
         const storeStock = getTireStock(t, currentStore);
-        return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.brand)} ${escapeHtml(t.model)} (${escapeHtml(t.size)}) — Stock en ${escapeHtml(currentStore)}: ${storeStock} uds (Total: ${t.stock})</option>`;
+        const unitWord = storeStock === 1 ? "unidad" : "unidades";
+        return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.brand)} ${escapeHtml(t.model)} (${escapeHtml(t.size)}) — ${storeStock} ${unitWord} en ${escapeHtml(currentStore)}</option>`;
       })
       .join("");
 
