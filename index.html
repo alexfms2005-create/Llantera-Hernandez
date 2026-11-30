@@ -479,11 +479,11 @@
             </select>
           </div>
           <div class="form-field">
-            <label for="tire-price">Precio unitario (MXN $) *</label>
+            <label for="tire-price" id="tire-price-label">Precio unitario (MXN $) *</label>
             <input id="tire-price" type="number" min="1" step="0.01" required placeholder="2450.00" />
           </div>
           <div class="form-field">
-            <label for="tire-stock">Unidades disponibles *</label>
+            <label for="tire-stock" id="tire-stock-label">Unidades disponibles *</label>
             <input id="tire-stock" type="number" min="0" step="1" required placeholder="12" />
           </div>
           <div class="form-field">
@@ -497,28 +497,6 @@
         </div>
 
         <div class="form-field full-width">
-          <div class="store-prices-header-row">
-            <label>Precios por Tienda / Sucursal (MXN $)</label>
-            <button id="recalc-store-prices-btn" class="btn-ghost btn-sm" type="button">
-              Calcular auto con precio base
-            </button>
-          </div>
-          <p class="field-hint">Personaliza cuánto cuesta esta llanta en cada una de las 9 sucursales:</p>
-          <div id="tire-store-prices-inputs" class="store-prices-grid"></div>
-        </div>
-
-        <div class="form-field full-width">
-          <div class="store-prices-header-row">
-            <label>Existencias / Inventario por Sucursal (Unidades)</label>
-            <button id="distribute-store-stock-btn" class="btn-ghost btn-sm" type="button">
-              Repartir stock base
-            </button>
-          </div>
-          <p class="field-hint">Define cuántas unidades físicas hay disponibles en cada una de las 9 sucursales:</p>
-          <div id="tire-store-stock-inputs" class="store-prices-grid"></div>
-        </div>
-
-        <div class="form-field">
           <label for="tire-description">Descripción *</label>
           <textarea
             id="tire-description"
@@ -526,6 +504,34 @@
             required
             placeholder="Ej. Excelente agarre en piso mojado, bajo ruido de rodamiento, índice 91V."
           ></textarea>
+        </div>
+
+        <div class="form-field full-width" style="margin-top:0.2rem;">
+          <button id="toggle-all-stores-fields-btn" class="btn-ghost btn-sm" type="button" style="align-self:flex-start;display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;">
+            <span id="toggle-all-stores-fields-text">⚙️ Configurar precios y existencias en las demás sucursales</span>
+          </button>
+        </div>
+
+        <div id="all-stores-config-panel" hidden>
+          <div class="form-field full-width" style="margin-top:0.5rem;">
+            <div class="store-prices-header-row">
+              <label>Precios en las 9 Sucursales (MXN $)</label>
+              <button id="recalc-store-prices-btn" class="btn-ghost btn-sm" type="button">
+                Calcular auto con precio base
+              </button>
+            </div>
+            <div id="tire-store-prices-inputs" class="store-prices-grid"></div>
+          </div>
+
+          <div class="form-field full-width" style="margin-top:0.75rem;">
+            <div class="store-prices-header-row">
+              <label>Existencias en las 9 Sucursales (Unidades)</label>
+              <button id="distribute-store-stock-btn" class="btn-ghost btn-sm" type="button">
+                Repartir stock base
+              </button>
+            </div>
+            <div id="tire-store-stock-inputs" class="store-prices-grid"></div>
+          </div>
         </div>
 
         <div class="modal-actions">

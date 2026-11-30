@@ -285,6 +285,17 @@
   }
 
   function openTireModal(tireId = null) {
+    const currentStore = state.selectedStore || STORES[0];
+    const priceLabel = $("tire-price-label");
+    const stockLabel = $("tire-stock-label");
+    if (priceLabel) priceLabel.innerHTML = `Precio en <strong>${escapeHtml(currentStore)}</strong> (MXN $) *`;
+    if (stockLabel) stockLabel.innerHTML = `Unidades disponibles en <strong>${escapeHtml(currentStore)}</strong> *`;
+
+    const multiPanel = $("all-stores-config-panel");
+    const toggleBtnText = $("toggle-all-stores-fields-text");
+    if (multiPanel) multiPanel.hidden = true;
+    if (toggleBtnText) toggleBtnText.textContent = "⚙️ Configurar precios y existencias en las demás sucursales";
+
     if (tireId) {
       const tire = getTireById(tireId);
       if (!tire) return;
@@ -294,8 +305,8 @@
       $("tire-model").value = tire.model;
       $("tire-size").value = tire.size;
       $("tire-category").value = tire.category;
-      $("tire-price").value = tire.price;
-      $("tire-stock").value = tire.stock;
+      $("tire-price").value = getTirePrice(tire, currentStore);
+      $("tire-stock").value = getTireStock(tire, currentStore);
       $("tire-specs").value = tire.specs || "";
       $("tire-photo").value = tire.photo || "";
       $("tire-description").value = tire.description;
@@ -305,6 +316,7 @@
       $("tire-modal-title").textContent = "Agregar Nueva Llanta";
       $("tire-form").reset();
       $("tire-id").value = "";
+      $("tire-stock").value = "0";
       renderStorePriceInputs({});
       renderStoreStockInputs({});
     }
@@ -319,27 +331,43 @@
   async function handleTireSubmit(e) {
     e.preventDefault();
     const id = $("tire-id").value.trim();
-    const basePrice = Number($("tire-price").value);
-    const baseStock = Number.parseInt($("tire-stock").value, 10);
+    const currentStore = state.selectedStore || STORES[0];
+    const storePrice = Number($("tire-price").value);
+    const storeStock = Number.parseInt($("tire-stock").value, 10);
 
-    // Recolectar precios diferenciados por tienda
-    const pricesByStore = {};
-    const defaultCalculated = createDefaultPricesByStore(basePrice);
-    STORES.forEach((s) => {
-      const input = document.querySelector(`[data-store-input="${s}"]`);
-      const val = input ? Number(input.value) : NaN;
-      pricesByStore[s] = !Number.isNaN(val) && val > 0 ? val : (defaultCalculated[s] || basePrice);
-    });
+    const existingTire = id ? getTireById(id) : null;
 
-    // Recolectar existencias diferenciadas por tienda
-    const stockByStore = {};
-    const defaultStockCalculated = createDefaultStockByStore(baseStock);
-    STORES.forEach((s) => {
-      const input = document.querySelector(`[data-store-stock-input="${s}"]`);
-      const val = input ? Number.parseInt(input.value, 10) : NaN;
-      stockByStore[s] = !Number.isNaN(val) && val >= 0 ? val : (defaultStockCalculated[s] || 0);
-    });
+    // Recolectar o inicializar precios por tienda
+    let pricesByStore = existingTire && existingTire.pricesByStore
+      ? { ...existingTire.pricesByStore }
+      : createDefaultPricesByStore(storePrice);
+
+    // Recolectar o inicializar existencias por tienda
+    let stockByStore = existingTire && existingTire.stockByStore
+      ? { ...existingTire.stockByStore }
+      : createDefaultStockByStore(0);
+
+    // Si el panel de todas las tiendas estuvo abierto y se editaron inputs individuales:
+    const panel = $("all-stores-config-panel");
+    if (panel && !panel.hidden) {
+      STORES.forEach((s) => {
+        const input = document.querySelector(`[data-store-input="${s}"]`);
+        const val = input ? Number(input.value) : NaN;
+        if (!Number.isNaN(val) && val > 0) pricesByStore[s] = val;
+
+        const sInput = document.querySelector(`[data-store-stock-input="${s}"]`);
+        const sVal = sInput ? Number.parseInt(sInput.value, 10) : NaN;
+        if (!Number.isNaN(sVal) && sVal >= 0) stockByStore[s] = sVal;
+      });
+    }
+
+    // La sucursal activa siempre toma el valor exacto de los campos principales
+    pricesByStore[currentStore] = storePrice;
+    stockByStore[currentStore] = storeStock;
+
+    // Calcular el stock total sumando todas las tiendas
     const totalCalculatedStock = Object.values(stockByStore).reduce((a, b) => a + Number(b), 0);
+    const basePrice = pricesByStore[currentStore] || storePrice;
 
     const data = {
       brand: $("tire-brand").value.trim(),
@@ -355,7 +383,7 @@
       description: $("tire-description").value.trim(),
     };
 
-    if (!data.brand || !data.model || !data.size || !data.description || Number.isNaN(data.price) || data.price <= 0 || Number.isNaN(baseStock) || baseStock < 0) {
+    if (!data.brand || !data.model || !data.size || !data.description || Number.isNaN(data.price) || data.price <= 0 || Number.isNaN(storeStock) || storeStock < 0) {
       return showToast("Completa todos los campos con valores válidos.");
     }
 
@@ -522,6 +550,22 @@
     $("close-tire-modal").addEventListener("click", closeTireModal);
     $("tire-form").addEventListener("submit", handleTireSubmit);
     bindBackdropClose($("tire-modal"), closeTireModal);
+
+    const toggleAllStoresBtn = $("toggle-all-stores-fields-btn");
+    if (toggleAllStoresBtn) {
+      toggleAllStoresBtn.addEventListener("click", () => {
+        const panel = $("all-stores-config-panel");
+        const txt = $("toggle-all-stores-fields-text");
+        if (!panel) return;
+        const willShow = panel.hidden;
+        panel.hidden = !willShow;
+        if (txt) {
+          txt.textContent = willShow
+            ? "▲ Ocultar configuración de las demás sucursales"
+            : "⚙️ Configurar precios y existencias en las demás sucursales";
+        }
+      });
+    }
 
     // Botón para autocompletar precios de tiendas en el modal
     const recalcBtn = $("recalc-store-prices-btn");
