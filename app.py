@@ -22,6 +22,12 @@ def index():
     return send_from_directory(".", "index.html")
 
 
+@app.route("/favicon.ico")
+def favicon():
+    """Sirve el logo oficial como favicon de la pestaña."""
+    return send_from_directory("Imagenes", "Logo.jpeg", mimetype="image/jpeg")
+
+
 @app.route("/<path:filename>")
 def static_files(filename):
     """Sirve imágenes, estilos CSS y scripts JavaScript."""
