@@ -20,24 +20,45 @@ from data import (
     create_default_folios_by_store,
 )
 
+from urllib.parse import urlparse
+
 logger = logging.getLogger(__name__)
 
-# Configuración por defecto de conexión a MySQL (XAMPP)
-MYSQL_CONFIG = {
-    "host": os.environ.get("MYSQL_HOST", "127.0.0.1"),
-    "port": int(os.environ.get("MYSQL_PORT", 3306)),
-    "user": os.environ.get("MYSQL_USER", "root"),
-    "password": os.environ.get("MYSQL_PASSWORD", ""),
-    "database": os.environ.get("MYSQL_DATABASE", "llantera_hernandez"),
-    "charset": "utf8mb4",
-    "use_unicode": True,
-    "autocommit": True,
-}
+
+def get_mysql_config():
+    """Obtiene la configuración de conexión admitiendo XAMPP local y variables de Railway."""
+    db_url = os.environ.get("MYSQL_URL") or os.environ.get("DATABASE_URL")
+    if db_url and ("mysql" in db_url):
+        try:
+            parsed = urlparse(db_url)
+            return {
+                "host": parsed.hostname or "127.0.0.1",
+                "port": parsed.port or 3306,
+                "user": parsed.username or "root",
+                "password": parsed.password or "",
+                "database": (parsed.path or "").lstrip("/") or "llantera_hernandez",
+                "charset": "utf8mb4",
+                "use_unicode": True,
+                "autocommit": True,
+            }
+        except Exception as e:
+            logger.warning("Error parseando MYSQL_URL: %s", e)
+
+    return {
+        "host": os.environ.get("MYSQLHOST") or os.environ.get("MYSQL_HOST") or "127.0.0.1",
+        "port": int(os.environ.get("MYSQLPORT") or os.environ.get("MYSQL_PORT") or 3306),
+        "user": os.environ.get("MYSQLUSER") or os.environ.get("MYSQL_USER") or "root",
+        "password": os.environ.get("MYSQLPASSWORD") or os.environ.get("MYSQL_PASSWORD") or "",
+        "database": os.environ.get("MYSQLDATABASE") or os.environ.get("MYSQL_DATABASE") or "llantera_hernandez",
+        "charset": "utf8mb4",
+        "use_unicode": True,
+        "autocommit": True,
+    }
 
 
 def get_mysql_connection(include_database: bool = True):
     """Crea una conexión a MySQL/MariaDB."""
-    config = MYSQL_CONFIG.copy()
+    config = get_mysql_config()
     if not include_database:
         config.pop("database", None)
     return mysql.connector.connect(**config)
@@ -61,9 +82,10 @@ def init_mysql_database(schema_path: Optional[str] = None):
         raise ConnectionError("No se pudo conectar a MySQL en localhost:3306. Verifica que XAMPP esté encendido.")
 
     # 1. Crear base de datos si no existe
+    cfg = get_mysql_config()
     root_conn = get_mysql_connection(include_database=False)
     cursor = root_conn.cursor()
-    cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{MYSQL_CONFIG['database']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
+    cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{cfg['database']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
     cursor.close()
     root_conn.close()
 

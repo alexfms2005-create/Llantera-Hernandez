@@ -223,10 +223,11 @@ def reset_system():
 
 
 if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 8080))
     print("=====================================================")
     print("  LLANTERA HERNANDEZ - SERVIDOR PUNTO DE VENTA (PYTHON)")
     print("  Módulos cargados: data.py, database.py, inventory.py,")
     print("                    pos.py, orders.py, team.py")
-    print("  Ejecutando en: http://localhost:8080")
+    print(f"  Ejecutando en: http://0.0.0.0:{port}")
     print("=====================================================")
-    app.run(host="0.0.0.0", port=8080, debug=False)
+    app.run(host="0.0.0.0", port=port, debug=False)
