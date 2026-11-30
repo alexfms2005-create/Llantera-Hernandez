@@ -1,95 +1,61 @@
 {
   "stores": [
-    "LTM",
     "123",
-    "Ozumbilla",
-    "Tizayuca",
-    "Tepojaco",
-    "Zumpango",
     "Full Tires",
+    "Herradura",
+    "LTM",
+    "Ozumbilla",
     "Palomas",
-    "Herradura"
+    "Tepojaco",
+    "Tizayuca",
+    "Zumpango"
   ],
   "selectedStore": "Ozumbilla",
   "nextFolio": 1002,
   "nextFoliosByStore": {
-    "LTM": 1001,
     "123": 1001,
-    "Ozumbilla": 1001,
-    "Tizayuca": 1002,
-    "Tepojaco": 1001,
-    "Zumpango": 1001,
     "Full Tires": 1001,
+    "Herradura": 1001,
+    "LTM": 1001,
+    "Ozumbilla": 1001,
     "Palomas": 1001,
-    "Herradura": 1001
+    "Tepojaco": 1001,
+    "Tizayuca": 1002,
+    "Zumpango": 1001
   },
   "inventory": [
     {
-      "id": "tire-1",
-      "brand": "Michelin",
-      "model": "Primacy 4+",
-      "size": "205/55 R16",
-      "category": "Auto",
-      "price": 2650.0,
-      "pricesByStore": {
-        "123": 2600,
-        "LTM": 2650,
-        "Ozumbilla": 2720,
-        "Tizayuca": 2620,
-        "Tepojaco": 2690,
-        "Zumpango": 2640,
-        "Full Tires": 2540,
-        "Palomas": 2730,
-        "Herradura": 2700
-      },
-      "stock": 103,
-      "description": "Llanta de turismo para sedán y hatchback. Máximo frenado en piso mojado y larga vida útil (91V).",
-      "specs": "91V · Radial Tubeless",
+      "id": "tire-5",
+      "brand": "BFGoodrich",
+      "model": "All-Terrain T/A KO2",
+      "size": "265/70 R17",
+      "category": "Todo Terreno",
+      "price": 4850.0,
+      "stock": 46,
+      "specs": "121/118S · CoreGard 3 capas",
       "photo": "",
-      "stockByStore": {
-        "LTM": 12,
-        "123": 10,
-        "Ozumbilla": 14,
-        "Tizayuca": 11,
-        "Tepojaco": 10,
-        "Zumpango": 11,
-        "Full Tires": 14,
-        "Palomas": 11,
-        "Herradura": 10
-      }
-    },
-    {
-      "id": "tire-2",
-      "brand": "Goodyear",
-      "model": "Assurance MaxLife",
-      "size": "195/65 R15",
-      "category": "Auto",
-      "price": 1890.0,
+      "description": "Llanta todoterreno reforzada contra cortes en flanco. Tracción superior en terracería, lodo y asfalto.",
       "pricesByStore": {
-        "LTM": 1890.0,
-        "123": 1850,
-        "Ozumbilla": 1940,
-        "Tizayuca": 1870,
-        "Tepojaco": 1920,
-        "Zumpango": 1880,
-        "Full Tires": 1810,
-        "Palomas": 1950,
-        "Herradura": 1930
+        "123": 4750.0,
+        "Full Tires": 4660.0,
+        "Herradura": 4950.0,
+        "LTM": 4850.0,
+        "Ozumbilla": 4970.0,
+        "Palomas": 5000.0,
+        "Tepojaco": 4920.0,
+        "Tizayuca": 4800.0,
+        "Zumpango": 4830.0
       },
-      "stock": 137,
-      "description": "Diseñada para uso diario en ciudad y carretera con compuesto de alto kilometraje y manejo silencioso.",
-      "specs": "91H · Radial",
-      "photo": "",
       "stockByStore": {
-        "LTM": 16,
-        "123": 17,
-        "Ozumbilla": 17,
-        "Tizayuca": 13,
-        "Tepojaco": 12,
-        "Zumpango": 14,
-        "Full Tires": 20,
-        "Palomas": 15,
-        "Herradura": 13
+        "123": 4,
+        "Full Tires": 8,
+        "Herradura": 4,
+        "LTM": 6,
+        "Ozumbilla": 7,
+        "Palomas": 5,
+        "Tepojaco": 2,
+        "Tizayuca": 5,
+        "Zumpango": 5
       }
     },
     {
@@ -99,99 +65,31 @@
       "size": "225/45 R17",
       "category": "Auto",
       "price": 2980.0,
-      "pricesByStore": {
-        "LTM": 2980.0,
-        "123": 2920,
-        "Ozumbilla": 3050,
-        "Tizayuca": 2950,
-        "Tepojaco": 3020,
-        "Zumpango": 2970,
-        "Full Tires": 2860,
-        "Palomas": 3070,
-        "Herradura": 3040
-      },
       "stock": 29,
-      "description": "Alto desempeño en curvas y lluvia, ideal para autos compactos deportivos y sedanes medianos (94W).",
       "specs": "94W · Confort y agarre",
       "photo": "",
+      "description": "Alto desempeño en curvas y lluvia, ideal para autos compactos deportivos y sedanes medianos (94W).",
+      "pricesByStore": {
+        "123": 2920.0,
+        "Full Tires": 2860.0,
+        "Herradura": 3040.0,
+        "LTM": 2980.0,
+        "Ozumbilla": 3050.0,
+        "Palomas": 3070.0,
+        "Tepojaco": 3020.0,
+        "Tizayuca": 2950.0,
+        "Zumpango": 2970.0
+      },
       "stockByStore": {
-        "LTM": 4,
         "123": 2,
-        "Ozumbilla": 5,
-        "Tizayuca": 3,
-        "Tepojaco": 2,
-        "Zumpango": 3,
         "Full Tires": 6,
+        "Herradura": 2,
+        "LTM": 4,
+        "Ozumbilla": 5,
         "Palomas": 2,
-        "Herradura": 2
-      }
-    },
-    {
-      "id": "tire-4",
-      "brand": "Pirelli",
-      "model": "Scorpion Verde All Season",
-      "size": "225/65 R17",
-      "category": "Camioneta / SUV",
-      "price": 3150.0,
-      "pricesByStore": {
-        "LTM": 3150.0,
-        "123": 3090,
-        "Ozumbilla": 3230,
-        "Tizayuca": 3120,
-        "Tepojaco": 3200,
-        "Zumpango": 3130,
-        "Full Tires": 3020,
-        "Palomas": 3240,
-        "Herradura": 3210
-      },
-      "stock": 68,
-      "description": "Para SUV y crossover. Reduce la resistencia al rodamiento y ofrece gran estabilidad en pavimento.",
-      "specs": "102H · Green Performance",
-      "photo": "",
-      "stockByStore": {
-        "LTM": 8,
-        "123": 9,
-        "Ozumbilla": 10,
-        "Tizayuca": 5,
-        "Tepojaco": 6,
-        "Zumpango": 6,
-        "Full Tires": 12,
-        "Palomas": 7,
-        "Herradura": 5
-      }
-    },
-    {
-      "id": "tire-5",
-      "brand": "BFGoodrich",
-      "model": "All-Terrain T/A KO2",
-      "size": "265/70 R17",
-      "category": "Todo Terreno",
-      "price": 4850.0,
-      "pricesByStore": {
-        "LTM": 4850.0,
-        "123": 4750,
-        "Ozumbilla": 4970,
-        "Tizayuca": 4800,
-        "Tepojaco": 4920,
-        "Zumpango": 4830,
-        "Full Tires": 4660,
-        "Palomas": 5000,
-        "Herradura": 4950
-      },
-      "stock": 46,
-      "description": "Llanta todoterreno reforzada contra cortes en flanco. Tracción superior en terracería, lodo y asfalto.",
-      "specs": "121/118S · CoreGard 3 capas",
-      "photo": "",
-      "stockByStore": {
-        "LTM": 6,
-        "123": 4,
-        "Ozumbilla": 7,
-        "Tizayuca": 5,
         "Tepojaco": 2,
-        "Zumpango": 5,
-        "Full Tires": 8,
-        "Palomas": 5,
-        "Herradura": 4
+        "Tizayuca": 3,
+        "Zumpango": 3
       }
     },
     {
@@ -201,31 +99,31 @@
       "size": "185/60 R15",
       "category": "Auto",
       "price": 1650.0,
-      "pricesByStore": {
-        "LTM": 1650.0,
-        "123": 1620,
-        "Ozumbilla": 1690,
-        "Tizayuca": 1630,
-        "Tepojaco": 1670,
-        "Zumpango": 1640,
-        "Full Tires": 1580,
-        "Palomas": 1700,
-        "Herradura": 1680
-      },
       "stock": 84,
-      "description": "Económica y confiable para autos subcompactos. Excelente absorción de baches y ahorro de combustible.",
       "specs": "84H · EcoPlus Technology",
       "photo": "",
+      "description": "Económica y confiable para autos subcompactos. Excelente absorción de baches y ahorro de combustible.",
+      "pricesByStore": {
+        "123": 1620.0,
+        "Full Tires": 1580.0,
+        "Herradura": 1680.0,
+        "LTM": 1650.0,
+        "Ozumbilla": 1690.0,
+        "Palomas": 1700.0,
+        "Tepojaco": 1670.0,
+        "Tizayuca": 1630.0,
+        "Zumpango": 1640.0
+      },
       "stockByStore": {
-        "LTM": 10,
         "123": 11,
-        "Ozumbilla": 11,
-        "Tizayuca": 7,
-        "Tepojaco": 8,
-        "Zumpango": 8,
         "Full Tires": 14,
+        "Herradura": 7,
+        "LTM": 10,
+        "Ozumbilla": 11,
         "Palomas": 8,
-        "Herradura": 7
+        "Tepojaco": 8,
+        "Tizayuca": 7,
+        "Zumpango": 8
       }
     },
     {
@@ -235,31 +133,65 @@
       "size": "245/70 R16",
       "category": "Todo Terreno",
       "price": 3420.0,
-      "pricesByStore": {
-        "LTM": 3420.0,
-        "123": 3350,
-        "Ozumbilla": 3510,
-        "Tizayuca": 3390,
-        "Tepojaco": 3470,
-        "Zumpango": 3400,
-        "Full Tires": 3280,
-        "Palomas": 3520,
-        "Herradura": 3490
-      },
       "stock": 22,
-      "description": "Todo terreno versátil para pickup y SUV 4x4, gran tracción en grava y camino húmedo.",
       "specs": "111T · Agarre agresivo",
       "photo": "",
+      "description": "Todo terreno versátil para pickup y SUV 4x4, gran tracción en grava y camino húmedo.",
+      "pricesByStore": {
+        "123": 3350.0,
+        "Full Tires": 3280.0,
+        "Herradura": 3490.0,
+        "LTM": 3420.0,
+        "Ozumbilla": 3510.0,
+        "Palomas": 3520.0,
+        "Tepojaco": 3470.0,
+        "Tizayuca": 3390.0,
+        "Zumpango": 3400.0
+      },
       "stockByStore": {
-        "LTM": 3,
         "123": 1,
-        "Ozumbilla": 5,
-        "Tizayuca": 2,
-        "Tepojaco": 1,
-        "Zumpango": 2,
         "Full Tires": 5,
+        "Herradura": 1,
+        "LTM": 3,
+        "Ozumbilla": 5,
         "Palomas": 2,
-        "Herradura": 1
+        "Tepojaco": 1,
+        "Tizayuca": 2,
+        "Zumpango": 2
+      }
+    },
+    {
+      "id": "tire-2",
+      "brand": "Goodyear",
+      "model": "Assurance MaxLife",
+      "size": "195/65 R15",
+      "category": "Auto",
+      "price": 1890.0,
+      "stock": 137,
+      "specs": "91H · Radial",
+      "photo": "",
+      "description": "Diseñada para uso diario en ciudad y carretera con compuesto de alto kilometraje y manejo silencioso.",
+      "pricesByStore": {
+        "123": 1850.0,
+        "Full Tires": 1810.0,
+        "Herradura": 1930.0,
+        "LTM": 1890.0,
+        "Ozumbilla": 1940.0,
+        "Palomas": 1950.0,
+        "Tepojaco": 1920.0,
+        "Tizayuca": 1870.0,
+        "Zumpango": 1880.0
+      },
+      "stockByStore": {
+        "123": 17,
+        "Full Tires": 20,
+        "Herradura": 13,
+        "LTM": 16,
+        "Ozumbilla": 17,
+        "Palomas": 15,
+        "Tepojaco": 12,
+        "Tizayuca": 13,
+        "Zumpango": 14
       }
     },
     {
@@ -269,95 +201,109 @@
       "size": "195/70 R15C",
       "category": "Carga",
       "price": 2390.0,
-      "pricesByStore": {
-        "123": 2340,
-        "LTM": 2390,
-        "Ozumbilla": 2450,
-        "Tizayuca": 2370,
-        "Tepojaco": 2430,
-        "Zumpango": 2380,
-        "Full Tires": 2290,
-        "Palomas": 2460,
-        "Herradura": 2440
-      },
       "stock": 15,
-      "description": "Llanta reforzada de 8 capas (104/102R) para camionetas de reparto, vans y carga ligera.",
       "specs": "104/102R · 8 Capas (Carga)",
       "photo": "",
+      "description": "Llanta reforzada de 8 capas (104/102R) para camionetas de reparto, vans y carga ligera.",
+      "pricesByStore": {
+        "123": 2340.0,
+        "Full Tires": 2290.0,
+        "Herradura": 2440.0,
+        "LTM": 2390.0,
+        "Ozumbilla": 2450.0,
+        "Palomas": 2460.0,
+        "Tepojaco": 2430.0,
+        "Tizayuca": 2370.0,
+        "Zumpango": 2380.0
+      },
       "stockByStore": {
-        "LTM": 2,
         "123": 3,
-        "Ozumbilla": 3,
-        "Tizayuca": 0,
-        "Tepojaco": 0,
-        "Zumpango": 0,
         "Full Tires": 6,
+        "Herradura": 0,
+        "LTM": 2,
+        "Ozumbilla": 3,
         "Palomas": 1,
-        "Herradura": 0
+        "Tepojaco": 0,
+        "Tizayuca": 0,
+        "Zumpango": 0
+      }
+    },
+    {
+      "id": "tire-1",
+      "brand": "Michelin",
+      "model": "Primacy 4+",
+      "size": "205/55 R16",
+      "category": "Auto",
+      "price": 2650.0,
+      "stock": 103,
+      "specs": "91V · Radial Tubeless",
+      "photo": "",
+      "description": "Llanta de turismo para sedán y hatchback. Máximo frenado en piso mojado y larga vida útil (91V).",
+      "pricesByStore": {
+        "123": 2600.0,
+        "Full Tires": 2540.0,
+        "Herradura": 2700.0,
+        "LTM": 2650.0,
+        "Ozumbilla": 2720.0,
+        "Palomas": 2730.0,
+        "Tepojaco": 2690.0,
+        "Tizayuca": 2620.0,
+        "Zumpango": 2640.0
+      },
+      "stockByStore": {
+        "123": 10,
+        "Full Tires": 14,
+        "Herradura": 10,
+        "LTM": 12,
+        "Ozumbilla": 14,
+        "Palomas": 11,
+        "Tepojaco": 10,
+        "Tizayuca": 11,
+        "Zumpango": 11
+      }
+    },
+    {
+      "id": "tire-4",
+      "brand": "Pirelli",
+      "model": "Scorpion Verde All Season",
+      "size": "225/65 R17",
+      "category": "Camioneta / SUV",
+      "price": 3150.0,
+      "stock": 68,
+      "specs": "102H · Green Performance",
+      "photo": "",
+      "description": "Para SUV y crossover. Reduce la resistencia al rodamiento y ofrece gran estabilidad en pavimento.",
+      "pricesByStore": {
+        "123": 3090.0,
+        "Full Tires": 3020.0,
+        "Herradura": 3210.0,
+        "LTM": 3150.0,
+        "Ozumbilla": 3230.0,
+        "Palomas": 3240.0,
+        "Tepojaco": 3200.0,
+        "Tizayuca": 3120.0,
+        "Zumpango": 3130.0
+      },
+      "stockByStore": {
+        "123": 9,
+        "Full Tires": 12,
+        "Herradura": 5,
+        "LTM": 8,
+        "Ozumbilla": 10,
+        "Palomas": 7,
+        "Tepojaco": 6,
+        "Tizayuca": 5,
+        "Zumpango": 6
       }
     }
   ],
   "team": [
     {
-      "id": "emp-ltm-1",
-      "name": "Roberto Hernández",
+      "id": "emp-tep-1",
+      "name": "Alejandro Ruiz",
       "role": "Encargado de Turno",
-      "store": "LTM",
-      "phone": "55 4120 8890",
-      "shift": "Completo",
-      "active": true
-    },
-    {
-      "id": "emp-ltm-2",
-      "name": "Patricia Ríos",
-      "role": "Caja y Ventas",
-      "store": "LTM",
-      "phone": "55 4120 8891",
-      "shift": "Matutino",
-      "active": true
-    },
-    {
-      "id": "emp-123-1",
-      "name": "Carlos Méndez",
-      "role": "Encargado de Turno",
-      "store": "123",
-      "phone": "55 7831 2045",
-      "shift": "Completo",
-      "active": true
-    },
-    {
-      "id": "emp-123-2",
-      "name": "Juan Pablo Salinas",
-      "role": "Técnico Llantero",
-      "store": "123",
-      "phone": "55 7831 2046",
-      "shift": "Vespertino",
-      "active": true
-    },
-    {
-      "id": "emp-ozu-1",
-      "name": "Sofía Morales",
-      "role": "Caja y Ventas",
-      "store": "Ozumbilla",
-      "phone": "55 6390 1124",
-      "shift": "Matutino",
-      "active": true
-    },
-    {
-      "id": "emp-ozu-2",
-      "name": "Eduardo Neri",
-      "role": "Técnico Llantero",
-      "store": "Ozumbilla",
-      "phone": "55 6390 1125",
-      "shift": "Completo",
-      "active": true
-    },
-    {
-      "id": "emp-tiz-1",
-      "name": "Miguel Ángel Torres",
-      "role": "Encargado de Turno",
-      "store": "Tizayuca",
-      "phone": "779 100 2345",
+      "store": "Tepojaco",
+      "phone": "779 102 3344",
       "shift": "Completo",
       "active": true
     },
@@ -371,12 +317,66 @@
       "active": true
     },
     {
-      "id": "emp-tep-1",
-      "name": "Alejandro Ruiz",
+      "id": "emp-ful-2",
+      "name": "Brenda Ortiz",
+      "role": "Caja y Asesoría",
+      "store": "Full Tires",
+      "phone": "55 8890 1235",
+      "shift": "Matutino",
+      "active": true
+    },
+    {
+      "id": "emp-123-1",
+      "name": "Carlos Méndez",
       "role": "Encargado de Turno",
-      "store": "Tepojaco",
-      "phone": "779 102 3344",
+      "store": "123",
+      "phone": "55 7831 2045",
       "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-pal-1",
+      "name": "Daniela Cruz",
+      "role": "Encargada de Turno",
+      "store": "Palomas",
+      "phone": "55 3344 5566",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-ozu-2",
+      "name": "Eduardo Neri",
+      "role": "Técnico Llantero",
+      "store": "Ozumbilla",
+      "phone": "55 6390 1125",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-her-1",
+      "name": "Ernesto Gómez",
+      "role": "Encargado Industrial",
+      "store": "Herradura",
+      "phone": "779 104 5566",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-zum-2",
+      "name": "Esteban Ramos",
+      "role": "Técnico Llantero",
+      "store": "Zumpango",
+      "phone": "591 915 6790",
+      "shift": "Matutino",
+      "active": true
+    },
+    {
+      "id": "emp-her-2",
+      "name": "Fernando Castro",
+      "role": "Técnico Pesado",
+      "store": "Herradura",
+      "phone": "779 104 5567",
+      "shift": "Matutino",
       "active": true
     },
     {
@@ -398,11 +398,38 @@
       "active": true
     },
     {
-      "id": "emp-zum-2",
-      "name": "Esteban Ramos",
+      "id": "emp-123-2",
+      "name": "Juan Pablo Salinas",
       "role": "Técnico Llantero",
-      "store": "Zumpango",
-      "phone": "591 915 6790",
+      "store": "123",
+      "phone": "55 7831 2046",
+      "shift": "Vespertino",
+      "active": true
+    },
+    {
+      "id": "emp-pal-2",
+      "name": "Marco Antonio Solís",
+      "role": "Técnico Llantero",
+      "store": "Palomas",
+      "phone": "55 3344 5567",
+      "shift": "Vespertino",
+      "active": true
+    },
+    {
+      "id": "emp-tiz-1",
+      "name": "Miguel Ángel Torres",
+      "role": "Encargado de Turno",
+      "store": "Tizayuca",
+      "phone": "779 100 2345",
+      "shift": "Completo",
+      "active": true
+    },
+    {
+      "id": "emp-ltm-2",
+      "name": "Patricia Ríos",
+      "role": "Caja y Ventas",
+      "store": "LTM",
+      "phone": "55 4120 8891",
       "shift": "Matutino",
       "active": true
     },
@@ -416,47 +443,20 @@
       "active": true
     },
     {
-      "id": "emp-ful-2",
-      "name": "Brenda Ortiz",
-      "role": "Caja y Asesoría",
-      "store": "Full Tires",
-      "phone": "55 8890 1235",
-      "shift": "Matutino",
-      "active": true
-    },
-    {
-      "id": "emp-pal-1",
-      "name": "Daniela Cruz",
-      "role": "Encargada de Turno",
-      "store": "Palomas",
-      "phone": "55 3344 5566",
+      "id": "emp-ltm-1",
+      "name": "Roberto Hernández",
+      "role": "Encargado de Turno",
+      "store": "LTM",
+      "phone": "55 4120 8890",
       "shift": "Completo",
       "active": true
     },
     {
-      "id": "emp-pal-2",
-      "name": "Marco Antonio Solís",
-      "role": "Técnico Llantero",
-      "store": "Palomas",
-      "phone": "55 3344 5567",
-      "shift": "Vespertino",
-      "active": true
-    },
-    {
-      "id": "emp-her-1",
-      "name": "Ernesto Gómez",
-      "role": "Encargado Industrial",
-      "store": "Herradura",
-      "phone": "779 104 5566",
-      "shift": "Completo",
-      "active": true
-    },
-    {
-      "id": "emp-her-2",
-      "name": "Fernando Castro",
-      "role": "Técnico Pesado",
-      "store": "Herradura",
-      "phone": "779 104 5567",
+      "id": "emp-ozu-1",
+      "name": "Sofía Morales",
+      "role": "Caja y Ventas",
+      "store": "Ozumbilla",
+      "phone": "55 6390 1124",
       "shift": "Matutino",
       "active": true
     }
@@ -471,6 +471,13 @@
       "assignee": "Miguel Ángel Torres",
       "paymentMethod": "Transferencia",
       "status": "Pendiente",
+      "totalUnits": 2,
+      "subtotal": 5240.0,
+      "discountPct": 0.0,
+      "discountAmount": 0.0,
+      "total": 5240.0,
+      "cashReceived": 5240.0,
+      "change": 0.0,
       "items": [
         {
           "tireId": "tire-1",
@@ -480,14 +487,7 @@
           "qty": 2,
           "lineTotal": 5240.0
         }
-      ],
-      "totalUnits": 2,
-      "subtotal": 5240.0,
-      "discountPct": 0,
-      "discountAmount": 0,
-      "total": 5240.0,
-      "cashReceived": 5240.0,
-      "change": 0
+      ]
     },
     {
       "id": "ord-demo-2",
@@ -498,6 +498,13 @@
       "assignee": "Roberto Hernández",
       "paymentMethod": "Efectivo",
       "status": "Cargando",
+      "totalUnits": 2,
+      "subtotal": 9660.0,
+      "discountPct": 0.0,
+      "discountAmount": 0.0,
+      "total": 9660.0,
+      "cashReceived": 10000.0,
+      "change": 340.0,
       "items": [
         {
           "tireId": "tire-5",
@@ -507,14 +514,7 @@
           "qty": 2,
           "lineTotal": 9660.0
         }
-      ],
-      "totalUnits": 2,
-      "subtotal": 9660.0,
-      "discountPct": 0,
-      "discountAmount": 0,
-      "total": 9660.0,
-      "cashReceived": 10000.0,
-      "change": 340.0
+      ]
     },
     {
       "id": "ord-demo-3",
@@ -525,6 +525,13 @@
       "assignee": "Sofía Morales",
       "paymentMethod": "Tarjeta",
       "status": "Espera de entregar",
+      "totalUnits": 4,
+      "subtotal": 7240.0,
+      "discountPct": 5.0,
+      "discountAmount": 362.0,
+      "total": 6878.0,
+      "cashReceived": 6878.0,
+      "change": 0.0,
       "items": [
         {
           "tireId": "tire-2",
@@ -534,14 +541,7 @@
           "qty": 4,
           "lineTotal": 7240.0
         }
-      ],
-      "totalUnits": 4,
-      "subtotal": 7240.0,
-      "discountPct": 5,
-      "discountAmount": 362.0,
-      "total": 6878.0,
-      "cashReceived": 6878.0,
-      "change": 0
+      ]
     }
   ],
   "sales": [
@@ -553,6 +553,14 @@
       "store": "Tizayuca",
       "assignee": "Roberto Hernández",
       "paymentMethod": "Efectivo",
+      "status": "En espera",
+      "totalUnits": 4,
+      "subtotal": 10480.0,
+      "discountPct": 0.0,
+      "discountAmount": 0.0,
+      "total": 10480.0,
+      "cashReceived": 10480.0,
+      "change": 0.0,
       "items": [
         {
           "tireId": "tire-1",
@@ -562,14 +570,7 @@
           "qty": 4,
           "lineTotal": 10480.0
         }
-      ],
-      "totalUnits": 4,
-      "subtotal": 10480.0,
-      "discountPct": 0.0,
-      "discountAmount": 0.0,
-      "total": 10480.0,
-      "cashReceived": 10480.0,
-      "change": 0.0
+      ]
     }
   ],
   "shipments": [
@@ -578,6 +579,7 @@
       "createdAt": "2026-11-28T16:58:11.935537",
       "tireId": "tire-1",
       "tireLabel": "Michelin Primacy 4+ (205/55 R16)",
+      "store": "LTM",
       "qty": 8,
       "supplier": "Distribuidora Central de Llantas",
       "notes": "Lote DOT 2026 en perfecto estado"
