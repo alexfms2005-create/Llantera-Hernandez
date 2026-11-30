@@ -118,7 +118,7 @@
         labelEl.textContent = `${currentTire.brand} ${currentTire.model} (${currentTire.size})`;
       }
       if (stockEl) {
-        stockEl.textContent = `${storeStock} ${unitWord} en ${currentStore}`;
+        stockEl.textContent = `${storeStock} ${unitWord}`;
       }
     } else {
       if (labelEl) labelEl.textContent = "Sin llantas en catálogo";
@@ -126,26 +126,25 @@
     }
 
     if (optionsList) {
-      optionsList.innerHTML = state.inventory.map((t) => {
-        const isSelected = t.id === currentSelectedId;
-        const storeStock = getTireStock(t, currentStore);
-        const unitWord = storeStock === 1 ? "unidad" : "unidades";
-        const gallery = POS.buildTireGallery ? POS.buildTireGallery(t) : [{ src: "Imagenes/Llanta%201.png" }];
-        return `
-          <button type="button" class="custom-tire-item ${isSelected ? "active" : ""}" data-choose-tire="${escapeHtml(t.id)}">
-            <div class="tire-item-left">
-              <img class="tire-item-thumb" src="${gallery[0].src}" alt="${escapeHtml(t.brand)}" />
-              <div>
+      optionsList.innerHTML = state.inventory
+        .map((t) => {
+          const isSelected = t.id === currentSelectedId;
+          const storeStock = getTireStock(t, currentStore);
+          const unitWord = storeStock === 1 ? "unidad" : "unidades";
+          return `
+            <button type="button" class="custom-tire-item ${isSelected ? "active" : ""}" data-choose-tire="${escapeHtml(t.id)}">
+              <span class="tire-item-left">
+                <span class="store-dot ${isSelected ? "active" : ""}"></span>
                 <strong class="tire-item-name">${escapeHtml(t.brand)} ${escapeHtml(t.model)}</strong>
-                <div class="tire-item-size">${escapeHtml(t.size)} · ${escapeHtml(t.category)}</div>
-              </div>
-            </div>
-            <div class="tire-item-right">
-              <span class="tire-item-stock-pill">${storeStock} ${unitWord}</span>
-              ${isSelected ? '<span class="tire-active-pill">ACTIVA</span>' : '<span class="tire-select-hint">Elegir</span>'}
-            </div>
-          </button>`;
-      }).join("");
+                <span class="tire-item-size-tag">${escapeHtml(t.size)}</span>
+              </span>
+              <span class="tire-item-right">
+                <span class="tire-item-stock-pill">${storeStock} ${unitWord}</span>
+                ${isSelected ? '<span class="store-active-pill">ACTIVA</span>' : '<span class="store-select-hint">Elegir</span>'}
+              </span>
+            </button>`;
+        })
+        .join("");
     }
 
     const storeSelect = $("shipment-store");
@@ -589,6 +588,10 @@
         tireMenu.hidden = isOpen;
         tireTrigger.setAttribute("aria-expanded", String(!isOpen));
         tireTrigger.classList.toggle("menu-open", !isOpen);
+        if (!isOpen) {
+          const list = $("custom-tire-options-list");
+          if (list) list.scrollTop = 0;
+        }
       });
 
       document.addEventListener("click", (e) => {
