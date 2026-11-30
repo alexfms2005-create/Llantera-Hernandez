@@ -84,13 +84,69 @@
 
   function renderShipments() {
     const currentStore = state.selectedStore || STORES[0];
-    $("shipment-tire").innerHTML = state.inventory
-      .map((t) => {
+    const tireSelect = $("shipment-tire");
+    const labelEl = $("shipment-selected-tire-label");
+    const stockEl = $("shipment-selected-tire-stock");
+    const optionsList = $("custom-tire-options-list");
+    const countEl = $("custom-tire-menu-count");
+
+    if (countEl) {
+      countEl.textContent = `CATÁLOGO (${state.inventory.length} LLANTAS)`;
+    }
+
+    if (tireSelect) {
+      tireSelect.innerHTML = state.inventory
+        .map((t) => {
+          const storeStock = getTireStock(t, currentStore);
+          const unitWord = storeStock === 1 ? "unidad" : "unidades";
+          return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.brand)} ${escapeHtml(t.model)} (${escapeHtml(t.size)}) — ${storeStock} ${unitWord} en ${escapeHtml(currentStore)}</option>`;
+        })
+        .join("");
+
+      if (!tireSelect.value && state.inventory.length > 0) {
+        tireSelect.value = state.inventory[0].id;
+      }
+    }
+
+    const currentSelectedId = tireSelect ? tireSelect.value : (state.inventory[0] ? state.inventory[0].id : null);
+    const currentTire = state.inventory.find((t) => t.id === currentSelectedId) || state.inventory[0];
+
+    if (currentTire) {
+      const storeStock = getTireStock(currentTire, currentStore);
+      const unitWord = storeStock === 1 ? "unidad" : "unidades";
+      if (labelEl) {
+        labelEl.textContent = `${currentTire.brand} ${currentTire.model} (${currentTire.size})`;
+      }
+      if (stockEl) {
+        stockEl.textContent = `${storeStock} ${unitWord} en ${currentStore}`;
+      }
+    } else {
+      if (labelEl) labelEl.textContent = "Sin llantas en catálogo";
+      if (stockEl) stockEl.textContent = "0 unidades";
+    }
+
+    if (optionsList) {
+      optionsList.innerHTML = state.inventory.map((t) => {
+        const isSelected = t.id === currentSelectedId;
         const storeStock = getTireStock(t, currentStore);
         const unitWord = storeStock === 1 ? "unidad" : "unidades";
-        return `<option value="${escapeHtml(t.id)}">${escapeHtml(t.brand)} ${escapeHtml(t.model)} (${escapeHtml(t.size)}) — ${storeStock} ${unitWord} en ${escapeHtml(currentStore)}</option>`;
-      })
-      .join("");
+        const gallery = POS.buildTireGallery ? POS.buildTireGallery(t) : [{ src: "Imagenes/Llanta%201.png" }];
+        return `
+          <button type="button" class="custom-tire-item ${isSelected ? "active" : ""}" data-choose-tire="${escapeHtml(t.id)}">
+            <div class="tire-item-left">
+              <img class="tire-item-thumb" src="${gallery[0].src}" alt="${escapeHtml(t.brand)}" />
+              <div>
+                <strong class="tire-item-name">${escapeHtml(t.brand)} ${escapeHtml(t.model)}</strong>
+                <div class="tire-item-size">${escapeHtml(t.size)} · ${escapeHtml(t.category)}</div>
+              </div>
+            </div>
+            <div class="tire-item-right">
+              <span class="tire-item-stock-pill">${storeStock} ${unitWord}</span>
+              ${isSelected ? '<span class="tire-active-pill">ACTIVA</span>' : '<span class="tire-select-hint">Elegir</span>'}
+            </div>
+          </button>`;
+      }).join("");
+    }
 
     const storeSelect = $("shipment-store");
     if (storeSelect) {
@@ -522,6 +578,55 @@
     bindBackdropClose($("member-modal"), closeMemberModal);
 
     $("shipment-form").addEventListener("submit", handleShipmentSubmit);
+
+    // Custom Tire Select Dropdown en Cargamentos
+    const tireTrigger = $("custom-tire-trigger");
+    const tireMenu = $("custom-tire-menu");
+    if (tireTrigger && tireMenu) {
+      tireTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = !tireMenu.hidden;
+        tireMenu.hidden = isOpen;
+        tireTrigger.setAttribute("aria-expanded", String(!isOpen));
+        tireTrigger.classList.toggle("menu-open", !isOpen);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#shipment-tire-select-wrap") && !tireMenu.hidden) {
+          tireMenu.hidden = true;
+          tireTrigger.setAttribute("aria-expanded", "false");
+          tireTrigger.classList.remove("menu-open");
+        }
+      });
+
+      tireMenu.addEventListener("click", (e) => {
+        const item = e.target.closest("[data-choose-tire]");
+        if (!item) return;
+        const chosenId = item.dataset.chooseTire;
+        const tireSelect = $("shipment-tire");
+        if (tireSelect) tireSelect.value = chosenId;
+        tireMenu.hidden = true;
+        tireTrigger.setAttribute("aria-expanded", "false");
+        tireTrigger.classList.remove("menu-open");
+        renderShipments();
+      });
+    }
+
+    const openAddTireFromShipment = (e) => {
+      e.stopPropagation();
+      if (tireMenu) tireMenu.hidden = true;
+      if (tireTrigger) {
+        tireTrigger.setAttribute("aria-expanded", "false");
+        tireTrigger.classList.remove("menu-open");
+      }
+      openTireModal();
+    };
+
+    const newTireBtn = $("shipment-new-tire-btn");
+    if (newTireBtn) newTireBtn.addEventListener("click", openAddTireFromShipment);
+
+    const menuAddTireBtn = $("menu-add-tire-btn");
+    if (menuAddTireBtn) menuAddTireBtn.addEventListener("click", openAddTireFromShipment);
 
     $("inventory-tbody").addEventListener("click", async (e) => {
       const editBtn = e.target.closest("[data-edit-tire]");

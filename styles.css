@@ -2394,6 +2394,283 @@ select optgroup {
   color: var(--accent-red);
 }
 
+/* ==========================================================================
+   CUSTOM TIRE SELECTOR (LUXURY DROPDOWN - CARGAMIENTOS)
+   ========================================================================== */
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.field-action-link {
+  background: rgba(255, 42, 75, 0.15);
+  border: 1px solid rgba(255, 42, 75, 0.35);
+  color: #ff334b;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.field-action-link:hover {
+  background: #ff2a4b;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(255, 42, 75, 0.4);
+  transform: translateY(-1px);
+}
+
+.custom-tire-select-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.custom-tire-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: linear-gradient(145deg, #18181c 0%, #0d0d0f 100%);
+  border: 1.5px solid rgba(255, 30, 30, 0.4);
+  padding: 0.62rem 0.95rem;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.custom-tire-trigger:hover,
+.custom-tire-trigger.menu-open {
+  border-color: #ff334b;
+  background: linear-gradient(145deg, #222228 0%, #121216 100%);
+  box-shadow: 0 4px 20px rgba(225, 29, 72, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.custom-tire-trigger.menu-open .store-caret-icon {
+  transform: rotate(180deg);
+  color: #ff334b;
+}
+
+.tire-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.tire-trigger-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: #ff2a4b;
+  padding: 0.18rem 0.45rem;
+  border-radius: 5px;
+  box-shadow: 0 0 10px rgba(255, 42, 75, 0.4);
+  flex-shrink: 0;
+}
+
+.tire-trigger-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tire-trigger-stock {
+  font-size: 0.74rem;
+  color: #a1a1aa;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Custom Tire Dropdown Menu */
+.custom-tire-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(14, 14, 18, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 30, 30, 0.4);
+  border-radius: 12px;
+  padding: 0.5rem;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  z-index: 1000;
+  animation: dropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.tire-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 0.4rem;
+}
+
+.menu-add-tire-link {
+  background: #ff2a4b;
+  border: none;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.25rem 0.65rem;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(255, 42, 75, 0.4);
+  transition: all 0.2s ease;
+}
+
+.menu-add-tire-link:hover {
+  background: #ff4765;
+  transform: scale(1.04);
+}
+
+.tire-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  max-height: 250px;
+  padding-right: 0.2rem;
+}
+
+.tire-menu-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.tire-menu-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+}
+
+.tire-menu-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 42, 75, 0.5);
+  border-radius: 6px;
+}
+
+/* Item dentro del menu de llantas */
+.custom-tire-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  padding: 0.52rem 0.75rem;
+  cursor: pointer;
+  color: #ffffff;
+  text-align: left;
+  transition: all 0.18s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.custom-tire-item:hover {
+  background: rgba(255, 42, 75, 0.14);
+  border-color: rgba(255, 42, 75, 0.4);
+  transform: translateX(2px);
+}
+
+.custom-tire-item.active {
+  background: linear-gradient(135deg, rgba(255, 42, 75, 0.25) 0%, rgba(20, 20, 26, 0.95) 100%);
+  border-color: #ff2a4b;
+  box-shadow: 0 0 14px rgba(255, 42, 75, 0.3);
+}
+
+.tire-item-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.tire-item-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 2px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.tire-item-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.tire-item-size {
+  font-size: 0.74rem;
+  color: #a1a1aa;
+}
+
+.tire-item-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.tire-item-stock-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 0.18rem 0.48rem;
+  border-radius: 5px;
+}
+
+.tire-active-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: #ff2a4b;
+  padding: 0.18rem 0.45rem;
+  border-radius: 5px;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 8px rgba(255, 42, 75, 0.4);
+}
+
+.tire-select-hint {
+  font-size: 0.72rem;
+  color: #71717a;
+  transition: color 0.15s ease;
+}
+
+.custom-tire-item:hover .tire-select-hint {
+  color: #ff334b;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

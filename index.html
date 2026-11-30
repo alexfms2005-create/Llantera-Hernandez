@@ -329,8 +329,30 @@
           <form id="shipment-form" class="card-box">
             <h3>Registrar nuevo cargamento</h3>
             <div class="form-field">
-              <label for="shipment-tire">Llanta recibida *</label>
-              <select id="shipment-tire" required></select>
+              <div class="field-label-row">
+                <label for="shipment-tire">Llanta recibida *</label>
+                <button type="button" id="shipment-new-tire-btn" class="field-action-link" title="Dar de alta una nueva llanta en el catálogo">
+                  + Nueva Llanta
+                </button>
+              </div>
+              <div class="custom-tire-select-wrap" id="shipment-tire-select-wrap">
+                <button type="button" class="custom-tire-trigger" id="custom-tire-trigger" aria-haspopup="listbox" aria-expanded="false" title="Seleccionar llanta">
+                  <div class="tire-trigger-left">
+                    <span class="tire-trigger-badge">LLANTA</span>
+                    <strong class="tire-trigger-title" id="shipment-selected-tire-label">Selecciona una llanta...</strong>
+                    <span class="tire-trigger-stock" id="shipment-selected-tire-stock">0 unidades</span>
+                  </div>
+                  <span class="store-caret-icon" aria-hidden="true">▼</span>
+                </button>
+                <div class="custom-tire-menu" id="custom-tire-menu" role="listbox" hidden>
+                  <div class="store-menu-header tire-menu-header">
+                    <span id="custom-tire-menu-count">CATÁLOGO DE LLANTAS</span>
+                    <button type="button" id="menu-add-tire-btn" class="menu-add-tire-link">+ Nueva Llanta</button>
+                  </div>
+                  <div class="tire-menu-list" id="custom-tire-options-list"></div>
+                </div>
+                <select id="shipment-tire" class="sr-only" required></select>
+              </div>
             </div>
             <div class="form-grid">
               <div class="form-field">
