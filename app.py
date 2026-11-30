@@ -16,6 +16,23 @@ import team
 app = Flask(__name__, static_folder=".", static_url_path="")
 
 
+def ensure_database():
+    """Inicializa la base de datos MySQL 8 si está disponible (Railway o local)."""
+    try:
+        import database_mysql
+        if database_mysql.is_mysql_available():
+            database_mysql.init_mysql_database()
+            db = database_mysql.load_db_from_mysql()
+            if not db.get("inventory"):
+                database_mysql.migrate_json_to_mysql()
+                print("-> Base de datos MySQL 8 inicializada y poblada automáticamente.")
+    except Exception as e:
+        print(f"Aviso inicializando MySQL: {e}")
+
+
+ensure_database()
+
+
 @app.route("/")
 def index():
     """Sirve la página web principal del Punto de Venta."""
