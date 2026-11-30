@@ -665,15 +665,24 @@ textarea {
 }
 
 .customer-row input,
-.customer-row select,
-.payment-field select,
 .payment-field input,
 .cash-row input {
   width: 100%;
-  padding: 0.45rem 0.65rem;
+  padding: 0.52rem 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 9px;
   background: #ffffff;
+  color: var(--ink);
+  font-size: 0.88rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.customer-row input:focus,
+.payment-field input:focus,
+.cash-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
 }
 
 .payment-options {
@@ -1368,18 +1377,85 @@ textarea {
 }
 
 .form-field input,
-.form-field select,
 .form-field textarea {
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   min-width: 0;
-  padding: 0.55rem 0.7rem;
+  padding: 0.55rem 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 9px;
   background: #ffffff;
   color: var(--ink);
   font-size: 0.9rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+/* ==========================================================================
+   ESTILO GLOBAL DE SELECTS (DARK CARBON RACING - LLANTERA HERNÁNDEZ)
+   ========================================================================== */
+select,
+.form-field select,
+.customer-row select,
+.payment-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  background-color: #121216 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ff2a4b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.85rem center !important;
+  background-size: 14px 14px !important;
+  padding: 0.58rem 2.4rem 0.58rem 0.85rem !important;
+  border: 1.5px solid rgba(255, 42, 75, 0.4) !important;
+  border-radius: 9px !important;
+  color: #ffffff !important;
+  font-family: inherit !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+select:hover,
+.form-field select:hover,
+.customer-row select:hover,
+.payment-field select:hover {
+  border-color: #ff334b !important;
+  background-color: #1a1a22 !important;
+  box-shadow: 0 4px 18px rgba(255, 42, 75, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  transform: translateY(-1px);
+}
+
+select:focus,
+.form-field select:focus,
+.customer-row select:focus,
+.payment-field select:focus {
+  outline: none !important;
+  border-color: #ff1a35 !important;
+  background-color: #181820 !important;
+  box-shadow: 0 0 0 3px rgba(255, 42, 75, 0.35), 0 6px 20px rgba(0, 0, 0, 0.6) !important;
+}
+
+select:disabled,
+.form-field select:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  transform: none !important;
 }
 
 #shipment-tire {
@@ -1388,11 +1464,32 @@ textarea {
   text-overflow: ellipsis;
 }
 
-.form-field input:focus,
-.form-field select:focus,
-.form-field textarea:focus {
-  outline: none;
-  border-color: var(--accent);
+/* Opciones desplegables estilo Llantera Hernández */
+select option,
+.form-field select option,
+.customer-row select option,
+.payment-field select option {
+  background-color: #141418 !important;
+  color: #ffffff !important;
+  padding: 0.65rem 0.9rem !important;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+}
+
+select option:checked,
+.form-field select option:checked {
+  background-color: #be123c !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+select optgroup {
+  background-color: #0d0d10 !important;
+  color: #ff2a4b !important;
+  font-weight: 800 !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
 }
 
 .modal-actions {
