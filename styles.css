@@ -2699,20 +2699,22 @@ select optgroup {
 /* Cart Store Display Banner (Ultra High Contrast, Large Readable Font) */
 .cart-store-banner {
   margin-bottom: 0.65rem;
-  background: #0f0f14 !important;
+  background-color: #0d0d12 !important;
+  background-image: linear-gradient(145deg, #181920 0%, #0b0c10 100%) !important;
   border: 1.5px solid #ff2a4b !important;
   border-radius: 10px;
   padding: 0.65rem 1rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 14px rgba(225, 29, 72, 0.25) !important;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.35rem;
   transition: all 0.22s ease;
 }
 
 .cart-store-banner[data-store-theme] {
   border-color: var(--store-accent) !important;
-  background: linear-gradient(145deg, var(--store-bg-tint) 0%, #0d0d12 100%) !important;
+  background-color: #0b0c10 !important;
+  background-image: linear-gradient(145deg, #161820 0%, #090a0d 100%) !important;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), 0 0 18px var(--store-glow) !important;
 }
 
@@ -2728,18 +2730,30 @@ select optgroup {
 }
 
 .cart-store-pill-tag {
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.35rem;
+  font-size: 0.74rem;
   font-weight: 900;
   letter-spacing: 0.08em;
-  color: #ff334b !important;
+  color: #ff4d6d !important;
+  background: #000000;
+  border: 1px solid rgba(255, 42, 75, 0.5);
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
   text-transform: uppercase;
-  text-shadow: 0 0 10px rgba(255, 51, 75, 0.4);
+  text-shadow: 0 1px 2px #000000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
   transition: all 0.2s ease;
 }
 
 .cart-store-banner[data-store-theme] .cart-store-pill-tag {
   color: var(--store-accent-light) !important;
-  text-shadow: 0 0 10px var(--store-glow);
+  border-color: var(--store-accent);
+  background: #000000;
+  text-shadow: 0 1px 3px #000000, 0 0 8px var(--store-glow);
+  box-shadow: 0 0 12px var(--store-glow), 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 
 .cart-store-active-row {
